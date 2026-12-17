@@ -33,10 +33,10 @@ las compras integradas y Apple Salud llevan más tiempo).
 - [ ] Revisión del noruego por una persona nativa
 
 ## 2 · Objetivos (retos) con ciencia
-- [ ] Sistema de objetivos común: niveles, pasos que se desbloquean, progreso visible, XP
-- [ ] 👑 Pull-up (adaptar el camino actual)
+- [x] Sistema de objetivos: 1 principal + 1 complementario (bloque de ~10 min), pasos, progreso visible, XP
+- [x] 👑 Pull-up (adaptar el camino actual)
 - [ ] 🤸‍♀️ Handstand (pino)
-- [ ] 🧘‍♀️ Apertura de piernas (splits)
+- [x] 🧘‍♀️ Apertura de piernas (splits): mediciones en cm, gráfica, 7 pasos, bloque de movilidad + fuerza
 - [ ] 🍑 Super Booty
 - [ ] 💪 GymGirl: empezar en el gym sin vergüenza
 - [ ] Estudios de cada objetivo en la sección Ciencia

@@ -2671,6 +2671,238 @@ window.I18N = {
 "¿A qué hora vas a ir? Será tu cita contigo misma.": [
 "What time will you go? It'll be your appointment with yourself.",
 "Når skal du dra? Det blir avtalen med deg selv."
+],
+"Pull-up": [
+"Pull-up",
+"Chin-up"
+],
+"Tu primera dominada, paso a paso": [
+"Your first pull-up, step by step",
+"Din første chin-up, steg for steg"
+],
+"Apertura de piernas": [
+"Splits",
+"Spagat"
+],
+"Bajar centímetros hasta llegar al suelo": [
+"Get closer to the floor, centimetre by centimetre",
+"Kom nærmere gulvet, centimeter for centimeter"
+],
+"Handstand": [
+"Handstand",
+"Håndstående"
+],
+"Aguantar el pino": [
+"Hold a handstand",
+"Hold en håndstående"
+],
+"Super Booty": [
+"Super Booty",
+"Super Booty"
+],
+"Glúteos más fuertes": [
+"Stronger glutes",
+"Sterkere setemuskler"
+],
+"GymGirl": [
+"GymGirl",
+"GymGirl"
+],
+"Empezar en el gym sin vergüenza": [
+"Start at the gym without feeling self-conscious",
+"Kom i gang på treningssenteret uten å føle deg flau"
+],
+"Próximamente": [
+"Coming soon",
+"Kommer snart"
+],
+"OBJETIVO PRINCIPAL": [
+"MAIN GOAL",
+"HOVEDMÅL"
+],
+"OBJETIVO COMPLEMENTARIO": [
+"SECONDARY GOAL",
+"TILLEGGSMÅL"
+],
+"COMPLEMENTARIO (OPCIONAL)": [
+"SECONDARY (OPTIONAL)",
+"TILLEGG (VALGFRITT)"
+],
+"Un bloque de ~10 min al final de tus entrenos.": [
+"A ~10 min block at the end of your workouts.",
+"En blokk på ~10 min på slutten av øktene dine."
+],
+"Ninguno por ahora": [
+"None for now",
+"Ingen foreløpig"
+],
+"Mis objetivos": [
+"My goals",
+"Mine mål"
+],
+"Cambiar": [
+"Change",
+"Endre"
+],
+"Uno principal y, si quieres, uno complementario. Más de dos dispersa.": [
+"One main goal and, if you like, a secondary one. More than two splits your focus.",
+"Ett hovedmål og, om du vil, ett tilleggsmål. Flere enn to sprer fokuset."
+],
+"🎯 ¡Objetivos guardados!": [
+"🎯 Goals saved!",
+"🎯 Målene er lagret!"
+],
+"Añade un objetivo complementario": [
+"Add a secondary goal",
+"Legg til et tilleggsmål"
+],
+"Un bloque corto de 10 min al final de tus entrenos, sin ir más días.": [
+"A short 10-min block at the end of your workouts, without going more days.",
+"En kort blokk på 10 min på slutten av øktene, uten å trene flere dager."
+],
+"¿Cuál es tu objetivo?": [
+"What's your goal?",
+"Hva er målet ditt?"
+],
+"Elige uno principal y, si quieres, uno complementario.": [
+"Choose a main goal and, if you like, a secondary one.",
+"Velg et hovedmål og, om du vil, et tilleggsmål."
+],
+"LATERAL": [
+"SIDE",
+"SIDE"
+],
+"FRONTAL": [
+"FRONT",
+"FRONT"
+],
+"Medir hoy": [
+"Measure today",
+"Mål i dag"
+],
+"Haz tu primera medición": [
+"Take your first measurement",
+"Ta din første måling"
+],
+"Toca medir: una vez por semana es perfecto.": [
+"Time to measure: once a week is perfect.",
+"På tide å måle: én gang i uken er perfekt."
+],
+"Tensión sí, dolor no. Se trabaja con un bloque de estiramientos y fuerza al final de tus entrenos.": [
+"Tension yes, pain no. You train it with a block of stretching and strength at the end of your workouts.",
+"Strekk ja, smerte nei. Du trener det med en blokk med tøying og styrke på slutten av øktene."
+],
+"¡Apertura completa: al suelo!": [
+"Full splits: on the floor!",
+"Full spagat: helt ned!"
+],
+"Centímetros del suelo (más bajo = mejor)": [
+"Centimetres from the floor (lower = better)",
+"Centimeter fra gulvet (lavere = bedre)"
+],
+"Mide tu apertura": [
+"Measure your splits",
+"Mål spagaten din"
+],
+"LATERAL (cm)": [
+"SIDE (cm)",
+"SIDE (cm)"
+],
+"FRONTAL (cm)": [
+"FRONT (cm)",
+"FRONT (cm)"
+],
+"Puedes medir solo una de las dos. Truco: hazte también una foto para ver la diferencia.": [
+"You can measure just one of them. Tip: take a photo too to see the difference.",
+"Du kan måle bare den ene. Tips: ta også et bilde for å se forskjellen."
+],
+"Guardar medición": [
+"Save measurement",
+"Lagre målingen"
+],
+"Escribe al menos una medida": [
+"Enter at least one measurement",
+"Skriv inn minst én måling"
+],
+"📏 Medición guardada. ¡La constancia gana!": [
+"📏 Measurement saved. Consistency wins!",
+"📏 Målingen er lagret. Kontinuitet vinner!"
+],
+"Tu primera medición": [
+"Your first measurement",
+"Din første måling"
+],
+"Mide tu apertura hoy: será tu punto de partida.": [
+"Measure your splits today: it'll be your starting point.",
+"Mål spagaten din i dag: det blir utgangspunktet ditt."
+],
+"🧘‍♀️ BLOQUE APERTURA": [
+"🧘‍♀️ SPLITS BLOCK",
+"🧘‍♀️ SPAGATBLOKK"
+],
+"Mariposa (aductores)": [
+"Butterfly stretch (adductors)",
+"Sommerfugl (adduktorer)"
+],
+"Pancake (sentada, piernas abiertas)": [
+"Pancake (seated, legs wide)",
+"Pannekake (sittende, bena spredt)"
+],
+"Zancada baja (flexor de cadera)": [
+"Low lunge (hip flexor)",
+"Lavt utfall (hofteleddsbøyer)"
+],
+"Media apertura frontal (isquios)": [
+"Half split (hamstrings)",
+"Halv spagat (baksiden av låret)"
+],
+"Apertura lateral asistida": [
+"Assisted side split",
+"Assistert sidespagat"
+],
+"Sentadilla cosaca": [
+"Cossack squat",
+"Kosakkbøy"
+],
+"Flexibilidad": [
+"Flexibility",
+"Bevegelighet"
+],
+"FLEXIBILIDAD": [
+"FLEXIBILITY",
+"BEVEGELIGHET"
+],
+"Para ganar flexibilidad, cuenta el tiempo a la semana": [
+"For flexibility, weekly time is what counts",
+"For bevegelighet er det tiden per uke som teller"
+],
+"Lo que más mejora el rango de movimiento es el tiempo total de estiramiento a la semana (al menos unos 5 minutos por grupo muscular), repartido en varios días. Alargar mucho una sola sesión no aporta tanto.": [
+"What improves range of motion most is total weekly stretching time (at least about 5 minutes per muscle group), spread over several days. Making one session very long doesn't add as much.",
+"Det som bedrer bevegelsesutslaget mest er total tøyetid per uke (minst rundt 5 minutter per muskelgruppe), fordelt på flere dager. Å gjøre én økt veldig lang gir ikke like mye."
+],
+"Por eso la apertura de piernas se trabaja con un bloque corto en cada entreno, en lugar de una sesión larga a la semana.": [
+"That's why splits are trained with a short block in each workout, instead of one long session a week.",
+"Derfor trenes spagat med en kort blokk i hver økt, i stedet for én lang økt i uken."
+],
+"Thomas, Bianco, Paoli y Palma (2018). International Journal of Sports Medicine 39(4):243–254.": [
+"Thomas, Bianco, Paoli and Palma (2018). International Journal of Sports Medicine 39(4):243–254.",
+"Thomas, Bianco, Paoli og Palma (2018). International Journal of Sports Medicine 39(4):243–254."
+],
+"La fuerza también te da flexibilidad": [
+"Strength gives you flexibility too",
+"Styrke gir deg også bevegelighet"
+],
+"Comparando ensayos, el entrenamiento de fuerza mejoró el rango de movimiento igual que los estiramientos. Los estudios eran muy distintos entre sí, así que hace falta más investigación.": [
+"Across trials, strength training improved range of motion just as much as stretching. The studies were very different from each other, so more research is needed.",
+"På tvers av studier ga styrketrening like stor bedring i bevegelsesutslag som tøying. Studiene var svært ulike, så det trengs mer forskning."
+],
+"El bloque de apertura combina estiramientos con fuerza en posiciones abiertas, como la sentadilla cosaca.": [
+"The splits block combines stretching with strength in wide positions, like the Cossack squat.",
+"Spagatblokken kombinerer tøying med styrke i åpne posisjoner, som kosakkbøy."
+],
+"Afonso y col. (2021). Healthcare 9(4):427.": [
+"Afonso et al. (2021). Healthcare 9(4):427.",
+"Afonso mfl. (2021). Healthcare 9(4):427."
 ]
 };
 
@@ -2678,6 +2910,9 @@ window.I18N = {
 const _t=s=>tr(s);
 const _pl=(n,a,b)=>+n===1?a:b;
 window.I18N_RULES = [
+  [/^A (\d+) cm del suelo$/, ['$1 cm from the floor','$1 cm fra gulvet']],
+  [/^🎉 ¡Nuevo paso! (.+)$/, [(x)=>'🎉 New step! '+_t(x),(x)=>'🎉 Nytt steg! '+_t(x)]],
+  [/^🎉 ¡([\d.,]+) cm más cerca del suelo!$/, ['🎉 $1 cm closer to the floor!','🎉 $1 cm nærmere gulvet!']],
   [/^TU CITA DE HOY · (.+)$/, ["TODAY'S APPOINTMENT · $1",'DAGENS AVTALE · $1']],
   [/^(LUNES|MARTES|MIÉRCOLES|JUEVES|VIERNES|SÁBADO|DOMINGO) · (.+)$/, [(d,t)=>_t(d)+' · '+t,(d,t)=>_t(d)+' · '+t]],
   [/^¡(?:Holi|Hola|Hey), (.+)!$/, ['Hi, $1!','Hei, $1!']],

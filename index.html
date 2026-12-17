@@ -301,6 +301,12 @@ const DEFAULT_EX = [
   {id:'lunge', name:'Zancadas',                  emoji:'🦵', kind:'weight'},
   {id:'plank', name:'Plancha',                   emoji:'🧘‍♀️', kind:'time'},
   {id:'hollow',name:'Hollow hold',               emoji:'🌙', kind:'time'},
+  {id:'butterfly', name:'Mariposa (aductores)',          emoji:'🦋', kind:'time'},
+  {id:'pancake',   name:'Pancake (sentada, piernas abiertas)', emoji:'🧘‍♀️', kind:'time'},
+  {id:'lunge_hf',  name:'Zancada baja (flexor de cadera)', emoji:'🧘‍♀️', kind:'time'},
+  {id:'half_split',name:'Media apertura frontal (isquios)', emoji:'🧘‍♀️', kind:'time'},
+  {id:'side_split',name:'Apertura lateral asistida',     emoji:'🧘‍♀️', kind:'time'},
+  {id:'cossack',   name:'Sentadilla cosaca',             emoji:'🦵', kind:'reps'},
 ];
 
 const TEMPLATES = [
@@ -532,6 +538,7 @@ function onLogout(){
   closeModal(); render();
 }
 function migratePlan(){ if(!S||!S.profile) return;
+  DEFAULT_EX.forEach(d=>{ if(!S.exercises.some(e=>e.id===d.id)) S.exercises.push({...d}); });
   const clean=pl=>{ if(!pl||!pl.title) return; const t=pl.title.replace(/\s*[\p{Extended_Pictographic}\uFE0F\u200D]+$/u,''); const tp=tplById(pl.tpl)||TEMPLATES.find(x=>x.title===t); if(tp&&t===tp.title) pl.title=t; };
   Object.values(S.plan||{}).forEach(clean); Object.values(S.planStash||{}).forEach(clean);
   const ks=Object.keys(S.plan||{}); if(ks.length && ks.every(k=>S.plan[k].tpl)){ writeLocal(); return; }
@@ -1032,9 +1039,12 @@ function newPasswordModal(){
 }
 
 /* ---------- Onboarding ---------- */
-function onbSteps(){ return ['name', ...(SB&&USER?['profile']:[]), 'days', 'level']; }
+function onbSteps(){ const g=(ui.onbData.goals||{main:'pullup'}); return ['name', ...(SB&&USER?['profile']:[]), 'days', 'goal', ...((g.main==='pullup'||g.comp==='pullup')?['level']:[])]; }
 function viewOnb(){
   const d=ui.onbData, ids=onbSteps(), cur=ids[ui.onb]||'name';
+  if(cur==='goal'){ ui.onbData.goals=ui.onbData.goals||{main:'pullup',comp:null}; const last=ui.onb===ids.length-1;
+    return `<div class="wrap onb"><span class="big-emo">🎯</span><h1 class="center">¿Cuál es tu objetivo?</h1><p class="muted center mt">Elige uno principal y, si quieres, uno complementario.</p>${goalsPickHtml(ui.onbData.goals,'onbGoal')}
+      <button class="btn mt2" data-a="${last?'onbDone':'onbNext'}">${last?'Empezar':'Siguiente'}</button><p class="tiny center mt2">${ui.onb+1} / ${ids.length}</p></div>`; }
   if(cur==='profile') return `<div class="wrap onb"><span class="big-emo">🪞</span><h1 class="center">Tu perfil</h1>
      <p class="muted center mt">Así te verán y te encontrarán tus amigas en GirlGym 👯‍♀️</p>
      <div style="display:flex;justify-content:center" class="mt2"><button data-a="onbPhoto" aria-label="Elegir foto" style="padding:0;position:relative">${d.photo?`<img src="${d.photo}" alt="" style="width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid var(--pink)">`:`<div class="emo" style="width:120px;height:120px;border-radius:50%;font-size:54px;border:3px dashed var(--pink)">🌸</div>`}
@@ -1152,7 +1162,7 @@ function viewHoy(){
   if(isPlanned(today) && !doneToday && !restToday) main=`<div class="card hero">
       <div class="tiny">TU CITA DE HOY · ${citaTime(today)}</div>
       <h2 style="font-size:28px;margin:6px 0 2px">${esc(pl.title)}</h2>
-      <p class="muted">${pl.items.length} ejercicios · ~${Math.round(pl.items.reduce((a,i)=>a+i.sets,0)*2.5)} min</p>${cyclePill()}
+      <p class="muted">${pl.items.length} ejercicios · ~${Math.round(pl.items.reduce((a,i)=>a+i.sets,0)*2.5)} min</p>${goalChip()}${cyclePill()}
       <button class="btn white mt2" data-a="start" data-v="${today}">${ic('play')} Empezar entreno</button>
       <button class="link center" style="display:block;margin:14px auto 0;color:#fff" data-a="meh">Hoy no me apetece</button></div>`;
   else if(doneToday) main=`<div class="card hero"><div class="big-emo">${ic('check','width:30px;height:30px')}</div><h2 class="center">¡Cita cumplida!</h2><p class="muted center">Descansa, hidrátate y siéntete orgullosa 💖</p>${nxt?`<div class="center">${nxt}</div>`:''}</div>`;
@@ -1163,6 +1173,7 @@ function viewHoy(){
   return `<div class="wrap">${header(`${hi}, ${esc(p.name)}!`, new Date().toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long'}))}
   ${cheerBanner()}
   ${main}
+  ${hasGoal('splits')&&!(S.measures||[]).length?`<button class="card" style="width:100%;text-align:left;border-color:var(--accent-t2)" data-a="measure"><div class="row"><span style="font-size:28px">🧘‍♀️</span><div class="grow"><div class="name">Tu primera medición</div><div class="tiny">Mide tu apertura hoy: será tu punto de partida.</div></div></div></button>`:''}
   <div class="card"><div class="row between"><div class="tiny">CITAS DE ESTA SEMANA</div><div class="pill ${cdone&&cdone===cit.length?'mn':''}">${cdone} / ${cit.length}</div></div>
     <div class="week">${DAYS.map(d=>{ const c=cit.find(x=>x.d===d), isT=d===today; return `<div class="wd ${c?(c.done?'done':'plan'):''} ${isT?'today':''}">${DL[d]}<div class="dot">${c&&c.done?'✓':''}</div></div>`; }).join('')}</div>
     ${!S.calAdded?`<button class="btn ghost mt2" data-a="ics">${ic('calendar')} Añadir mis citas al calendario</button>`:''}</div>
@@ -1238,11 +1249,10 @@ function viewAjustes(){
 function viewLogros(){
   const L=level(S.xp), next=ROAD.find(r=>!S.road[r.id]);
   return `<div class="wrap">${header('Logros')}
+  ${goalsSection()}
   ${challengeCard()}
   <div class="card hero"><div class="tiny">TU NIVEL</div><h2 style="font-size:26px">Nivel ${L.l+1} · ${L.name}</h2>
     <div class="bar mt"><i style="width:${L.cur/L.need*100}%"></i></div><div class="tiny mt">${L.cur} / ${L.need} XP para el siguiente nivel</div></div>
-  <div class="card"><h2>Camino a la dominada</h2><p class="muted" style="margin-bottom:14px">Se marcan solos cuando lo registras entrenando. También puedes tocarlos.</p>
-    <div class="road">${ROAD.map(r=>`<div class="step ${S.road[r.id]?'done':next===r?'next':''}" data-a="roadTap" data-v="${r.id}" style="cursor:pointer"><div class="bub">${S.road[r.id]?ic('check','width:18px;height:18px'):ROAD.indexOf(r)+1}</div><div class="grow"><div class="tt">${r.t}</div><div class="muted">${S.road[r.id]?'✅ '+fmtD(S.road[r.id]):r.tip}</div></div></div>`).join('')}</div></div>
   <div class="card"><div class="row between"><h2>Insignias</h2><span class="pill pk">${BADGES.filter(b=>(FEATURES.running||!/^run|^race$/.test(b.id))&&S.badges[b.id]).length}/${BADGES.filter(b=>FEATURES.running||!/^run|^race$/.test(b.id)).length}</span></div>
     <div class="badges mt">${BADGES.filter(b=>FEATURES.running||!/^run|^race$/.test(b.id)).map(b=>`<div class="bdg ${S.badges[b.id]?'':'off'}"><span class="e">${b.e}</span><div class="l">${b.t}</div></div>`).join('')}</div></div>
   <div class="card"><h3>Cómo ganar XP</h3><p class="muted">Serie completada +10 · Entreno terminado +50 · Récord +30 · Reto +120 · Insignia +100 · Paso del camino +150</p></div>
@@ -1310,7 +1320,7 @@ function viewWorkout(){
     <button class="btn ghost mt" data-a="finish">Terminar aquí</button></div></div>`:''}
   <div class="wrap">
   ${A.entries.map((en,ei)=>{ const e=ex(en.exId), k=e.kind, t2=k!=='weight';
-    return `<div class="card"><div class="row"><div class="emo">${exIcon(e)}</div><div class="grow"><div class="name">${esc(e.name)}</div><div class="tiny">Objetivo: ${en.sets.length} × ${en.target}${k==='time'?' s':' reps'}</div></div><button class="x" data-a="exVideo" data-id="${e.id}" aria-label="Ver vídeo de cómo se hace" style="margin-right:6px">${ic('video')}</button><button class="x" data-a="coachHelp" data-e="${ei}" aria-label="Ayuda con este ejercicio" style="margin-right:6px">${ic('chat')}</button><button class="x" data-a="woDelEx" data-e="${ei}" aria-label="Quitar ejercicio">${ic('x')}</button></div>
+    return `<div class="card"><div class="row"><div class="emo">${exIcon(e)}</div><div class="grow"><div class="name">${esc(e.name)}</div>${en.blk?`<div class="tiny" style="color:var(--accent-d)">🧘‍♀️ BLOQUE APERTURA</div>`:''}<div class="tiny">Objetivo: ${en.sets.length} × ${en.target}${k==='time'?' s':' reps'}</div></div><button class="x" data-a="exVideo" data-id="${e.id}" aria-label="Ver vídeo de cómo se hace" style="margin-right:6px">${ic('video')}</button><button class="x" data-a="coachHelp" data-e="${ei}" aria-label="Ayuda con este ejercicio" style="margin-right:6px">${ic('chat')}</button><button class="x" data-a="woDelEx" data-e="${ei}" aria-label="Quitar ejercicio">${ic('x')}</button></div>
       ${en.hint?`<div class="hint ${en.up?'up':''}">${en.hint}</div>`:''}
       <div class="colh ${t2?'t2':''}"><span>#</span>${k==='weight'?'<span>kg</span><span>reps</span>':k==='time'?'<span>segundos</span>':'<span>reps</span>'}<span>✓</span></div>
       ${en.sets.map((s,si)=>`<div class="set ${t2?'t2':''} ${s.done?'done':''}"><div class="n">${si+1}</div>
@@ -1344,6 +1354,7 @@ function startWorkout(day, o={}){
   else if(o.soft){ items=items.map(it=>({...it, sets:Math.max(1,it.sets-1)})); }
   S.active={start:Date.now(), day:+day, title:pl.title+(o.mini?' · 5 min 🌱':o.soft?' · suave 🌸':''), entries:items.map(it=>makeEntry(it.exId,it.sets,it.reps,o.soft||o.mini)),
     meta:{energy:o.energy||null, symptoms:o.symptoms||[], soft:!!(o.soft||o.mini), mini:!!o.mini, cycleDay:ci?ci.day:null, phase:ci?ci.ph:null}};
+  if(!o.mini) S.active.entries.push(...splitBlockEntries());
   if(o.mini) setTimeout(()=>toast('🌱 Solo 5 minutos. Si luego quieres parar, paras. ¡Trato hecho!'),400);
   save(); closeModal(); render(); scrollTo(0,0); buzz(30);
 }
@@ -1469,7 +1480,7 @@ const A = {
     el.disabled=true; let taken=false; try{ const r=await SB.rpc('find_friend_username',{p_username:u}); taken=!!(r.data&&r.data.length); }catch(e){}
     el.disabled=false; if(taken){ ui.onbData.username=u; toast(`😅 @${u} ya está cogido, prueba otro`); return; }
     ui.onbData.username=u; ui.onb++; render(); },
-  onbDone:()=>{ const d=ui.onbData; S.profile={name:d.name, days:d.days, since:Date.now(), time:d.time||'18:30'}; S.plan=buildPlan(d.days); if(SB&&USER) setupSocialProfile({...d});
+  onbDone:()=>{ const d=ui.onbData; S.profile={name:d.name, days:d.days, since:Date.now(), time:d.time||'18:30'}; S.goals={...(d.goals||{main:'pullup',comp:null})}; S.plan=buildPlan(d.days); if(SB&&USER) setupSocialProfile({...d});
     const pre=[[],['r1','r2'],['r1','r2','r3','r4','r5']][d.lvl]; pre.forEach(id=>S.road[id]=Date.now());
     save(); render(); confetti(); toast(`¡Bienvenida, ${d.name}! 💖`); },
   start:el=>checkin(el.dataset.v),
@@ -1681,8 +1692,18 @@ document.addEventListener('keydown', e=>{ if(e.key==='Enter' && e.target.id==='o
 const FEATURES = {running:false};
 
 /* ---------- Estudios (todos con enlace a la fuente original) ---------- */
-const STUDY_CATS = {habito:'Hábito', running:'Running', calor:'Calor', nutricion:'Nutrición', mujer:'Salud de la mujer', ciclo:'Ciclo', fuerza:'Fuerza'};
+const STUDY_CATS = {habito:'Hábito', flex:'Flexibilidad', running:'Running', calor:'Calor', nutricion:'Nutrición', mujer:'Salud de la mujer', ciclo:'Ciclo', fuerza:'Fuerza'};
 const STUDIES = [
+  {c:'flex', t:'Para ganar flexibilidad, cuenta el tiempo a la semana',
+   ref:'Thomas, Bianco, Paoli y Palma (2018). International Journal of Sports Medicine 39(4):243–254.',
+   url:'https://pubmed.ncbi.nlm.nih.gov/29506306/',
+   dice:'Lo que más mejora el rango de movimiento es el tiempo total de estiramiento a la semana (al menos unos 5 minutos por grupo muscular), repartido en varios días. Alargar mucho una sola sesión no aporta tanto.',
+   app:'Por eso la apertura de piernas se trabaja con un bloque corto en cada entreno, en lugar de una sesión larga a la semana.'},
+  {c:'flex', t:'La fuerza también te da flexibilidad',
+   ref:'Afonso y col. (2021). Healthcare 9(4):427.',
+   url:'https://pubmed.ncbi.nlm.nih.gov/33917036/',
+   dice:'Comparando ensayos, el entrenamiento de fuerza mejoró el rango de movimiento igual que los estiramientos. Los estudios eran muy distintos entre sí, así que hace falta más investigación.',
+   app:'El bloque de apertura combina estiramientos con fuerza en posiciones abiertas, como la sentadilla cosaca.'},
   {c:'habito', t:'Decide cuándo y dónde, y lo harás',
    ref:'Gollwitzer y Sheeran (2006). Advances in Experimental Social Psychology 38:69–119.',
    url:'https://www.socmot.uni-konstanz.de/publications/implementation-intentions-and-goal-achievement-meta-analysis-effects-and-processes',
@@ -2080,6 +2101,102 @@ document.addEventListener('submit', e=>{
     if(!r.timeMin){ toast('Pon cuánto crees que vas a tardar (en minutos)'); return; }
     S.race=r; save(); const o=$('#raceOut'); if(o){ o.innerHTML=viewRacePlan(r); o.scrollIntoView({behavior:'smooth'}); } }
   if(e.target.id==='runForm'){ e.preventDefault(); saveRun(e.target); }
+});
+
+/* ---------- Objetivos: 1 principal + 1 complementario ---------- */
+const GOALS = {
+  pullup:   {n:'Pull-up', e:'👑', d:'Tu primera dominada, paso a paso'},
+  splits:   {n:'Apertura de piernas', e:'🧘‍♀️', d:'Bajar centímetros hasta llegar al suelo'},
+  handstand:{n:'Handstand', e:'🤸‍♀️', d:'Aguantar el pino', soon:true},
+  booty:    {n:'Super Booty', e:'🍑', d:'Glúteos más fuertes', soon:true},
+  gymgirl:  {n:'GymGirl', e:'💪', d:'Empezar en el gym sin vergüenza', soon:true},
+};
+const SPLIT_STEPS = [50,40,30,20,10,5,0];   // cm del suelo (lateral o frontal)
+const SPLIT_BLOCK = {comp:[['lunge_hf',2,45],['pancake',2,45],['side_split',2,45]],
+                     main:[['butterfly',2,45],['lunge_hf',2,45],['half_split',2,45],['pancake',2,45],['side_split',2,45],['cossack',2,8]]};
+const goals = () => (S.goals = S.goals || {main:'pullup', comp:null});
+const hasGoal = g => goals().main===g || goals().comp===g;
+function splitBest(){ const m=S.measures||[]; const side=m.filter(x=>x.side!=null).map(x=>x.side), front=m.filter(x=>x.front!=null).map(x=>x.front);
+  return {side:side.length?Math.min(...side):null, front:front.length?Math.min(...front):null, any:[...side,...front].length?Math.min(...side,...front):null}; }
+function goalProgress(g){
+  if(g==='pullup'){ const n=ROAD.filter(r=>S.road[r.id]).length; return {n, of:ROAD.length, next:ROAD.find(r=>!S.road[r.id])}; }
+  if(g==='splits'){ const b=splitBest().any; const n=b==null?0:SPLIT_STEPS.filter(v=>b<=v).length; return {n, of:SPLIT_STEPS.length, best:b}; }
+  return {n:0, of:1};
+}
+function checkSplitSteps(){ const b=splitBest().any; if(b==null) return []; S.splitDone=S.splitDone||{}; const got=[];
+  for(const v of SPLIT_STEPS) if(b<=v && !S.splitDone[v]){ S.splitDone[v]=Date.now(); addXP(150); got.push(v); } return got; }
+const splitStepName = v => v===0 ? '¡Apertura completa: al suelo!' : `A ${v} cm del suelo`;
+function splitBlockEntries(){
+  const g=goals(); const blk=g.main==='splits'?SPLIT_BLOCK.main:g.comp==='splits'?SPLIT_BLOCK.comp:null; if(!blk) return [];
+  return blk.map(([id,s,r])=>({...makeEntry(id,s,r,false), blk:'splits'}));
+}
+function goalChip(){ const g=goals(), G=GOALS[g.main], p=goalProgress(g.main);
+  return `<button class="pill" style="background:rgba(255,255,255,.14);color:#fff;margin-top:10px;margin-right:6px" data-a="tab" data-v="logros">${G.e} ${G.n} · ${p.n}/${p.of}</button>`; }
+function splitChart(){
+  const m=(S.measures||[]).filter(x=>x.side!=null||x.front!=null); if(m.length<2) return '';
+  const W=320,H=120,P=20, vals=m.map(x=>Math.min(...[x.side,x.front].filter(v=>v!=null))), mx=Math.max(...vals,10), mn=Math.max(0,Math.min(...vals)-5);
+  const X=i=>P+i*(W-2*P)/(m.length-1), Y=v=>P+(v-mn)/((mx-mn)||1)*(H-2*P);
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" class="mt" role="img" aria-label="Centímetros del suelo"><path d="${vals.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join(' ')}" fill="none" stroke="#C8325E" stroke-width="3" stroke-linecap="round"/>
+    ${vals.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="#fff" stroke="#C8325E" stroke-width="2.5"/>`).join('')}<text x="${P}" y="${H-2}" font-size="10" fill="#9A8F94">${fmtD(m[0].t)}</text><text x="${W-P}" y="${H-2}" font-size="10" text-anchor="end" fill="#9A8F94">${fmtD(m[m.length-1].t)}</text></svg><div class="tiny center">Centímetros del suelo (más bajo = mejor)</div>`;
+}
+function goalCard(g, role){
+  const G=GOALS[g], p=goalProgress(g), title=role==='main'?'OBJETIVO PRINCIPAL':'OBJETIVO COMPLEMENTARIO';
+  let body='';
+  if(g==='pullup'){ const next=p.next;
+    body=`<p class="muted" style="margin-bottom:14px">Se marcan solos cuando lo registras entrenando. También puedes tocarlos.</p>
+    <div class="road">${ROAD.map(r=>`<div class="step ${S.road[r.id]?'done':next===r?'next':''}" data-a="roadTap" data-v="${r.id}" style="cursor:pointer"><div class="bub">${S.road[r.id]?ic('check','width:18px;height:18px'):ROAD.indexOf(r)+1}</div><div class="grow"><div class="tt">${r.t}</div><div class="muted">${S.road[r.id]?'✅ '+fmtD(S.road[r.id]):r.tip}</div></div></div>`).join('')}</div>`; }
+  if(g==='splits'){ const b=splitBest(), last=(S.measures||[]).slice(-1)[0], due=!last||Date.now()-last.t>6*864e5, nextV=SPLIT_STEPS.find(v=>p.best==null||p.best>v);
+    body=`<div class="grid2 mt"><div class="stat"><div class="v">${b.side!=null?b.side+' cm':'—'}</div><div class="k">LATERAL</div></div><div class="stat"><div class="v">${b.front!=null?b.front+' cm':'—'}</div><div class="k">FRONTAL</div></div></div>
+      ${splitChart()}
+      <button class="btn ${due?'':'ghost'} mt2" data-a="measure">${ic('chart')} ${last?'Medir hoy':'Haz tu primera medición'}</button>
+      ${due&&last?'<p class="tiny center mt">Toca medir: una vez por semana es perfecto.</p>':''}
+      <div class="road mt2">${SPLIT_STEPS.map((v,i)=>{ const done=p.best!=null&&p.best<=v; return `<div class="step ${done?'done':v===nextV?'next':''}"><div class="bub">${done?ic('check','width:18px;height:18px'):i+1}</div><div class="grow"><div class="tt">${splitStepName(v)}</div>${done&&S.splitDone&&S.splitDone[v]?`<div class="muted">✅ ${fmtD(S.splitDone[v])}</div>`:''}</div></div>`; }).join('')}</div>
+      <p class="tiny mt">Tensión sí, dolor no. Se trabaja con un bloque de estiramientos y fuerza al final de tus entrenos.</p>`; }
+  return `<div class="card"><div class="row between"><div class="tiny">${title}</div><span class="pill pk">${p.n}/${p.of}</span></div>
+    <div class="row mt"><span style="font-size:30px">${G.e}</span><div class="grow"><h2 style="margin:0">${G.n}</h2><div class="muted">${G.d}</div></div></div>
+    <div class="bar mt"><i style="width:${p.n/p.of*100}%"></i></div>${body}</div>`;
+}
+function goalsSection(){ const g=goals();
+  return `<div class="row between" style="margin:4px 2px 10px"><h3 style="margin:0">Mis objetivos</h3><button class="link" data-a="goalsPick">Cambiar</button></div>
+    ${goalCard(g.main,'main')}${g.comp?goalCard(g.comp,'comp'):`<button class="card soft" style="width:100%;text-align:left" data-a="goalsPick"><div class="row"><div class="emo">${ic('plus')}</div><div class="grow"><div class="name">Añade un objetivo complementario</div><div class="tiny">Un bloque corto de 10 min al final de tus entrenos, sin ir más días.</div></div></div></button>`}`;
+}
+function goalsPickHtml(sel, prefix){
+  const opt=(id,role)=>{ const G=GOALS[id], on=sel[role]===id, dis=G.soon||(role==='comp'&&sel.main===id);
+    return `<button class="opt ${on?'on':''}" ${dis?'disabled style="opacity:.5"':''} data-a="${prefix}" data-r="${role}" data-v="${id}"><span style="font-size:26px">${G.e}</span><div class="grow"><div class="name">${G.n}${G.soon?' · <span class="tiny">Próximamente</span>':''}</div><div class="tiny">${G.d}</div></div></button>`; };
+  return `<p class="tiny mt2">OBJETIVO PRINCIPAL</p>${Object.keys(GOALS).map(id=>opt(id,'main')).join('')}
+    <p class="tiny mt2">COMPLEMENTARIO (OPCIONAL)</p><p class="tiny" style="font-weight:600">Un bloque de ~10 min al final de tus entrenos.</p>
+    <button class="opt ${!sel.comp?'on':''}" data-a="${prefix}" data-r="comp" data-v=""><span style="font-size:26px">—</span><div class="name">Ninguno por ahora</div></button>
+    ${Object.keys(GOALS).filter(id=>!GOALS[id].soon).map(id=>opt(id,'comp')).join('')}`;
+}
+function goalsModal(){ ui.gsel=ui.gsel||{...goals()};
+  modal(`<h2>Mis objetivos</h2><p class="muted">Uno principal y, si quieres, uno complementario. Más de dos dispersa.</p>${goalsPickHtml(ui.gsel,'gPick')}<button class="btn mt2" data-a="gSave">Guardar</button>`); }
+function measureModal(){
+  const b=splitBest();
+  modal(`<div class="big-emo">🧘‍♀️</div><h2 class="center">Mide tu apertura</h2>
+    <div class="hint mt">1) Calienta 5 min. 2) Abre las piernas hasta donde puedas <b>sin dolor</b> (tensión sí, dolor no), con las manos apoyadas. 3) Mide con una cinta la distancia de la ingle al suelo.</div>
+    <form id="measureForm" class="mt2"><div class="grid2"><label class="tiny">LATERAL (cm)<input class="field mt" name="side" inputmode="decimal" placeholder="${b.side!=null?b.side:'ej. 45'}" style="margin-top:6px"></label>
+    <label class="tiny">FRONTAL (cm)<input class="field mt" name="front" inputmode="decimal" placeholder="${b.front!=null?b.front:'ej. 35'}" style="margin-top:6px"></label></div>
+    <p class="tiny mt">Puedes medir solo una de las dos. Truco: hazte también una foto para ver la diferencia.</p>
+    <button class="btn mt2" type="submit">Guardar medición</button></form>`);
+}
+Object.assign(A,{
+  goalsPick:()=>{ ui.gsel=null; goalsModal(); },
+  gPick:el=>{ const r=el.dataset.r, v=el.dataset.v||null; ui.gsel[r]=v; if(r==='main'&&ui.gsel.comp===v) ui.gsel.comp=null; goalsModal(); },
+  gSave:()=>{ S.goals={...ui.gsel}; ui.gsel=null; save(); closeModal(); render(); toast('🎯 ¡Objetivos guardados!'); },
+  measure:()=>measureModal(),
+  onbGoal:el=>{ const r=el.dataset.r, v=el.dataset.v||null; ui.onbData.goals=ui.onbData.goals||{main:'pullup',comp:null}; ui.onbData.goals[r]=v; if(r==='main'&&ui.onbData.goals.comp===v) ui.onbData.goals.comp=null; render(); },
+});
+document.addEventListener('submit', e=>{
+  if(e.target.id!=='measureForm') return; e.preventDefault();
+  const f=new FormData(e.target), side=String(f.get('side')||'').trim(), front=String(f.get('front')||'').trim();
+  if(!side&&!front){ toast('Escribe al menos una medida'); return; }
+  const prev=splitBest(), m={t:Date.now(), side:side?num(side):null, front:front?num(front):null};
+  S.measures=[...(S.measures||[]), m]; addXP(20);
+  const got=checkSplitSteps(), now=splitBest(), better=prev.any!=null&&now.any<prev.any;
+  save(); closeModal(); render();
+  if(got.length){ confetti(70); buzz([60,40,60]); toast(`🎉 ¡Nuevo paso! ${splitStepName(got[got.length-1])}`); }
+  else if(better){ confetti(40); toast(`🎉 ¡${+(prev.any-now.any).toFixed(1)} cm más cerca del suelo!`); }
+  else toast('📏 Medición guardada. ¡La constancia gana!');
 });
 
 /* ---------- arranque ---------- */
