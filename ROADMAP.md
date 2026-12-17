@@ -25,8 +25,11 @@ las compras integradas y Apple Salud llevan más tiempo).
 
 ---
 
-## 1 · Idiomas (ahora)
-- [ ] Español, inglés y noruego (bokmål), con selector en Ajustes y detección automática
+## 1 · Idiomas
+- [x] Español, inglés y noruego (bokmål), con selector en la entrada y en Ajustes, y detección automática
+- [x] Hoy enfocado en una sola cosa: tu cita de hoy, citas de la semana y truco del día
+- [x] Plan como compromiso: citas con hora, añadir al calendario, edición con freno y cambios de días desde el lunes
+- [x] Trucos para ir al gym + estudios de hábito en Ciencia
 - [ ] Revisión del noruego por una persona nativa
 
 ## 2 · Objetivos (retos) con ciencia

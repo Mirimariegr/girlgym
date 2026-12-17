@@ -1055,6 +1055,8 @@ function viewOnb(){
      <p class="muted center mt">Toca para elegir. Lo podrás cambiar cuando quieras.</p>
      <div class="days mt2">${DAYS.map(x=>`<button class="day ${d.days.includes(x)?'on':''}" data-a="onbDay" data-v="${x}">${DL[x]}</button>`).join('')}</div>
      <p class="tiny center mt">Recomendado: 3 días con descanso entre medias 💤</p>
+     <p class="muted center mt2">¿A qué hora vas a ir? Será tu cita contigo misma.</p>
+     <input type="time" class="field mt center" id="onbTime" value="${esc(d.time||'18:30')}" style="max-width:160px;margin-left:auto;margin-right:auto;display:block;font-size:20px">
      <button class="btn mt2" data-a="onbNext" ${d.days.length?'':'disabled style="opacity:.5"'}>Siguiente</button>`,
     `<span class="big-emo">👑</span><h1 class="center">¿Dónde estás ahora?</h1>
      <p class="muted center mt">Para empezar tu camino a la dominada en el punto justo.</p>
@@ -1075,67 +1077,132 @@ function buildPlan(days, old={}){
 }
 
 /* ---------- HOY ---------- */
+/* ---------- Citas, compromiso y trucos para ir al gym ---------- */
+const HABIT_TIPS = [
+  {t:'Ponle hora y lugar', d:'Decide: «si es lunes a las 18:30, salgo del trabajo y voy directa al gym». Los planes «si-entonces» ayudan muchísimo a cumplir.'},
+  {t:'La bolsa, la noche antes', d:'Deja la bolsa preparada junto a la puerta. Por la mañana no tendrás que decidir nada: solo cogerla.'},
+  {t:'Solo entra', d:'El objetivo de hoy es cruzar la puerta del gym. Si a los 5 minutos quieres irte, te vas. Casi nunca pasa.'},
+  {t:'Tu premio, solo en el gym', d:'Guarda tu podcast, serie o lista favorita solo para cuando entrenas. Tendrás ganas de ir para escucharla.'},
+  {t:'Fallar un día no rompe nada', d:'Saltarte un entreno no deshace tu hábito. La regla de oro: nunca fallar dos veces seguidas.'},
+  {t:'Ve directa', d:'Si puedes, no pases por casa antes. El sofá es muy convincente.'},
+  {t:'Queda con una amiga', d:'Si alguien te espera, es mucho más difícil escaquearse. Invítala a GirlGym y entrenad el mismo día.'},
+  {t:'Ropa que te haga sentir bien', d:'Elige ropa de deporte en la que te sientas a gusto. Ir cómoda quita mucha vergüenza.'},
+  {t:'Plan B de 20 minutos', d:'¿Vas justa? Haz solo los dos primeros ejercicios. Un entreno corto vale mucho más que ninguno.'},
+  {t:'Piensa en la salida', d:'No pienses en lo que cuesta empezar: piensa en cómo te vas a sentir al salir. Esa sensación es tuya.'},
+  {t:'Trátalo como una cita', d:'Apunta tus entrenos en el calendario como si fueran una cita médica. No se cancela por pereza.'},
+  {t:'Nadie te mira tanto', d:'Al principio parece que todo el mundo te mira. En realidad cada una va a lo suyo. Ve en horas tranquilas si te ayuda.'},
+];
+const DOW_ICS = {0:'SU',1:'MO',2:'TU',3:'WE',4:'TH',5:'FR',6:'SA'};
+const citaTime = d => ((S.profile.times||{})[d]) || S.profile.time || '18:30';
+const isPlanned = d => S.profile.days.includes(d) && S.plan[d] && S.plan[d].items.length;
+function doneOn(t){ const k=new Date(t).toDateString(); return S.workouts.some(w=>new Date(w.start).toDateString()===k); }
+function nextCita(fromTomorrow){
+  for(let i=fromTomorrow?1:0;i<8;i++){ const t=startDay(Date.now())+i*864e5, d=new Date(t).getDay(); if(isPlanned(d) && !(i===0&&doneOn(t))) return {t, d, i}; }
+  return null;
+}
+function weekCitas(){
+  const ws=weekStart(Date.now()), out=[];
+  for(let i=0;i<7;i++){ const t=ws+i*864e5, d=new Date(t).getDay(); if(isPlanned(d)) out.push({t, d, done:doneOn(t), past:t<startDay(Date.now())}); }
+  return out;
+}
+function applyPendingDays(){
+  const p=S&&S.profile; if(!p||!p.nextDays||Date.now()<p.nextFrom) return;
+  p.days=p.nextDays; delete p.nextDays; delete p.nextFrom;
+  S.planStash=S.planStash||{}; for(const k in S.plan){ const t=S.plan[k].tpl; if(t) S.planStash[t]=S.plan[k]; }
+  S.plan=buildPlan(p.days, {...Object.fromEntries(Object.entries(S.planStash).map(([t,v])=>['s_'+t,v])), ...S.plan}); save();
+}
+function icsDownload(){
+  const pad=n=>String(n).padStart(2,'0'), now=new Date(), stamp=now.toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//GirlGym//Citas//ES','CALSCALE:GREGORIAN'];
+  for(const d of S.profile.days){ if(!isPlanned(d)) continue;
+    const [hh,mm]=citaTime(d).split(':').map(Number); let t=new Date(); t.setHours(0,0,0,0); while(t.getDay()!==d) t.setDate(t.getDate()+1);
+    const ds=`${t.getFullYear()}${pad(t.getMonth()+1)}${pad(t.getDate())}T${pad(hh)}${pad(mm)}00`;
+    L.push('BEGIN:VEVENT',`UID:girlgym-${d}-${uid()}@girlgym`,`DTSTAMP:${stamp}`,`DTSTART:${ds}`,'DURATION:PT1H',`RRULE:FREQ=WEEKLY;BYDAY=${DOW_ICS[d]}`,
+      `SUMMARY:GirlGym · ${tr(S.plan[d].title)}`,`DESCRIPTION:${tr('Tu cita contigo misma. ¡Bolsa lista!')}`,
+      'BEGIN:VALARM','TRIGGER:-PT30M','ACTION:DISPLAY',`DESCRIPTION:${tr('Tu cita con GirlGym en 30 min. ¡Bolsa lista!')}`,'END:VALARM','END:VEVENT');
+  }
+  L.push('END:VCALENDAR');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([L.join('\r\n')],{type:'text/calendar'})); a.download='girlgym-citas.ics'; document.body.appendChild(a); a.click(); a.remove();
+  S.calAdded=Date.now(); save(); render(); toast('📅 Abre el archivo para añadir tus citas al calendario');
+}
+function tipsModal(){
+  modal(`<h2>Trucos para ir al gym</h2><p class="muted">Lo más difícil es ir. Esto ayuda:</p>
+    ${HABIT_TIPS.map(x=>`<div class="item" style="align-items:flex-start"><div class="emo" style="color:var(--accent)">${ic('sparkle')}</div><div class="grow"><div class="name">${x.t}</div><div class="muted">${x.d}</div></div></div>`).join('')}
+    <button class="btn ghost mt2" data-a="tab" data-v="ciencia" onclick="closeModal();ui.sciCat='habito'">${ic('book')} Ver los estudios</button>`);
+}
+function challengeCard(){
+  const c=curChallenge();
+  if(!c) return `<div class="card soft"><div class="row"><div class="emo">${ic('trophy')}</div><div class="grow"><h3 style="margin:0">Elige tu reto de la semana</h3><div class="muted">Tres opciones, tú decides.</div></div></div><button class="btn lila mt" data-a="chooseCh">Ver retos</button></div>`;
+  const pr=challengeProgress(c);
+  return `<div class="card"><div class="row"><div class="emo">${ic('trophy')}</div><div class="grow"><div class="tiny">RETO DE LA SEMANA ${c.done?'· ¡HECHO! ✅':''}</div><div class="name">${pr.def.t}</div></div></div><div class="bar mt"><i style="width:${pr.val/pr.def.goal*100}%"></i></div><div class="tiny mt" style="text-align:right">${Math.round(pr.val)}${pr.def.u||''} / ${pr.def.goal}${pr.def.u||''}</div></div>`;
+}
+function cyclePill(){
+  const inf=cycleInfo(); if(!inf) return '';
+  return `<button class="pill" style="background:rgba(255,255,255,.14);color:#fff;margin-top:10px" data-a="cycleTip">${PHASES[inf.ph].e} ${tr('Día')} ${inf.day} · ${PHASES[inf.ph].n}</button>`;
+}
+function dayName(d){ return new Date(2024,0,7+d).toLocaleDateString(LOC(),{weekday:'long'}); }
+
 function viewHoy(){
-  const p=S.profile, today=new Date().getDay(), pl=S.plan[today];
-  const doneToday=S.workouts.some(w=>new Date(w.start).toDateString()===new Date().toDateString());
-  const wk=thisWeekW(), ws=weekStart(Date.now());
-  const roadDone=ROAD.filter(r=>S.road[r.id]).length, next=ROAD.find(r=>!S.road[r.id]);
+  applyPendingDays();
+  const p=S.profile, today=new Date().getDay(), pl=S.plan[today], doneToday=doneOn(Date.now());
+  const restToday=S.rest&&S.rest[dayKey(Date.now())], nx=nextCita(true), cit=weekCitas(), cdone=cit.filter(x=>x.done).length;
   const hi=['¡Hola','¡Hey','¡Holi'][new Date().getDate()%3];
+  const nxt = nx?`<div class="tiny" style="margin-top:14px">PRÓXIMA CITA</div><div class="name" style="color:#fff;margin-top:2px"><span style="text-transform:capitalize">${nx.i===1?tr('Mañana'):dayName(nx.d)}</span> · ${citaTime(nx.d)} · ${esc(S.plan[nx.d].title)}</div>`:'';
   let main;
-  const restToday=S.rest&&S.rest[dayKey(Date.now())];
-  if(restToday && !doneToday) main=`<div class="card hero"><span class="big-emo">💤</span><h2 class="center">Hoy descansas</h2><p class="muted center">Has escuchado a tu cuerpo, y eso también es entrenar 💖 Mañana más.</p><button class="btn white mt2" data-a="pickDay">Al final sí me apetece</button></div>`;
-  else if(doneToday) main=`<div class="card hero"><span class="big-emo">🌟</span><h2 class="center">¡Entreno hecho hoy!</h2><p class="muted center">Descansa, hidrátate y siéntete orgullosa 💖</p>${pl?'':''}</div>`;
-  else if(pl && pl.items.length) main=`<div class="card hero"><div class="tiny">HOY TOCA</div><h2 style="font-size:26px;margin:4px 0 2px">${esc(pl.title)}</h2><p class="muted">${pl.items.length} ejercicios · ~${Math.round(pl.items.reduce((a,i)=>a+i.sets,0)*2.5)} min</p><button class="btn white mt2" data-a="start" data-v="${today}">${ic('play')} Empezar entreno</button><button class="link center" style="display:block;margin:14px auto 0;color:#fff" data-a="meh">Hoy no me apetece</button></div>`;
-  else if(FEATURES.running && S.runPlan && S.runPlan.days.includes(today) && runNext()) main='';
-  else main=`<div class="card hero"><span class="big-emo">💤</span><h2 class="center">Hoy toca descanso</h2><p class="muted center">Los músculos crecen descansando. ¡Tú tranqui!</p><button class="btn white mt2" data-a="pickDay">Quiero entrenar igualmente</button></div>`;
-
-  const c=curChallenge(); let ch;
-  if(!c) ch=`<div class="card soft"><div class="row"><div class="emo">${ic('trophy')}</div><div class="grow"><h3 style="margin:0">Elige tu reto de la semana</h3><div class="muted">Tres opciones, tú decides.</div></div></div><button class="btn lila mt" data-a="chooseCh">Ver retos</button></div>`;
-  else { const pr=challengeProgress(c); ch=`<div class="card"><div class="row"><div class="emo">${ic('trophy')}</div><div class="grow"><div class="tiny">RETO DE LA SEMANA ${c.done?'· ¡HECHO! ✅':''}</div><div class="name">${pr.def.t}</div></div></div><div class="bar mt"><i style="width:${pr.val/pr.def.goal*100}%"></i></div><div class="tiny mt" style="text-align:right">${Math.round(pr.val)}${pr.def.u||''} / ${pr.def.goal}${pr.def.u||''}</div></div>`; }
-
+  if(isPlanned(today) && !doneToday && !restToday) main=`<div class="card hero">
+      <div class="tiny">TU CITA DE HOY · ${citaTime(today)}</div>
+      <h2 style="font-size:28px;margin:6px 0 2px">${esc(pl.title)}</h2>
+      <p class="muted">${pl.items.length} ejercicios · ~${Math.round(pl.items.reduce((a,i)=>a+i.sets,0)*2.5)} min</p>${cyclePill()}
+      <button class="btn white mt2" data-a="start" data-v="${today}">${ic('play')} Empezar entreno</button>
+      <button class="link center" style="display:block;margin:14px auto 0;color:#fff" data-a="meh">Hoy no me apetece</button></div>`;
+  else if(doneToday) main=`<div class="card hero"><div class="big-emo">${ic('check','width:30px;height:30px')}</div><h2 class="center">¡Cita cumplida!</h2><p class="muted center">Descansa, hidrátate y siéntete orgullosa 💖</p>${nxt?`<div class="center">${nxt}</div>`:''}</div>`;
+  else if(restToday) main=`<div class="card hero"><div class="big-emo">${ic('moon','width:30px;height:30px')}</div><h2 class="center">Hoy descansas</h2><p class="muted center">Has escuchado a tu cuerpo, y eso también es entrenar 💖</p>${nxt?`<div class="center">${nxt}</div>`:''}</div>`;
+  else main=`<div class="card hero"><div class="big-emo">${ic('moon','width:30px;height:30px')}</div><h2 class="center">Hoy toca descanso</h2><p class="muted center">Los músculos crecen descansando.</p>${cyclePill()?`<div class="center">${cyclePill()}</div>`:''}${nxt?`<div class="center">${nxt}</div>`:''}
+      <button class="link center" style="display:block;margin:16px auto 0;color:#fff" data-a="pickDay">Quiero entrenar igualmente</button></div>`;
+  const tip=HABIT_TIPS[Math.floor(startDay(Date.now())/864e5)%HABIT_TIPS.length];
   return `<div class="wrap">${header(`${hi}, ${esc(p.name)}!`, new Date().toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long'}))}
   ${cheerBanner()}
   ${main}
-  ${runTodayCard()}
-  ${raceCountdown()}
-  ${cycleCard()}
-  <div class="card" data-a="tab" data-v="logros" style="cursor:pointer">
-    <div class="row between"><div class="tiny">CAMINO A LA DOMINADA</div><div class="pill pk">${roadDone}/${ROAD.length}</div></div>
-    <div class="row mt"><div class="emo" style="color:var(--accent)">${ic('bar')}</div><div class="grow"><div class="name">${next?'Siguiente: '+next.t:'¡Lo conseguiste, reina! 👑'}</div>${next?`<div class="muted">${next.tip}</div>`:''}</div></div>
-    <div class="bar mt"><i style="width:${roadDone/ROAD.length*100}%"></i></div>
-  </div>
-  ${ch}
-  <div class="card"><div class="row between"><div class="tiny">ESTA SEMANA</div><div class="pill">${ic('flame','width:14px;height:14px')} ${streak()} sem. seguidas</div></div>
-    <div class="week">${DAYS.map(d=>{ const day=ws+((d+6)%7)*864e5; const done=wk.some(w=>new Date(w.start).getDay()===d)||(S.runs||[]).some(r=>r.date>=ws&&new Date(r.date).getDay()===d); const rs=!done&&S.rest&&S.rest[dayKey(day)]; const isT=d===today; return `<div class="wd ${done?'done':(p.days.includes(d)||(FEATURES.running&&S.runPlan&&S.runPlan.days.includes(d)))?'plan':''} ${isT?'today':''}">${DL[d]}<div class="dot">${done?'✓':rs?'💤':''}</div></div>`; }).join('')}</div>
-  </div>
+  <div class="card"><div class="row between"><div class="tiny">CITAS DE ESTA SEMANA</div><div class="pill ${cdone&&cdone===cit.length?'mn':''}">${cdone} / ${cit.length}</div></div>
+    <div class="week">${DAYS.map(d=>{ const c=cit.find(x=>x.d===d), isT=d===today; return `<div class="wd ${c?(c.done?'done':'plan'):''} ${isT?'today':''}">${DL[d]}<div class="dot">${c&&c.done?'✓':''}</div></div>`; }).join('')}</div>
+    ${!S.calAdded?`<button class="btn ghost mt2" data-a="ics">${ic('calendar')} Añadir mis citas al calendario</button>`:''}</div>
+  <button class="card" style="width:100%;text-align:left" data-a="tips"><div class="row"><div class="emo" style="color:var(--accent)">${ic('sparkle')}</div><div class="grow"><div class="tiny">TRUCO DEL DÍA</div><div class="name">${tip.t}</div><div class="muted">${tip.d}</div></div></div></button>
   <button class="link center" style="display:flex;align-items:center;gap:6px;margin:8px auto 0;color:var(--ink-3)" data-a="guide">${ic('help','width:16px;height:16px')} ¿Cómo funciona GirlGym?</button>
   </div>`;
 }
-
 /* ---------- PLAN ---------- */
 function viewPlan(){
   if(ui.planMode==='run' && FEATURES.running) return viewRunning();
-  const p=S.profile;
+  applyPendingDays();
+  const p=S.profile, E=!!ui.planEdit, draft=p.nextDays||p.days;
   const daysHtml=DAYS.filter(d=>p.days.includes(d)).map(d=>{
-    const pl=S.plan[d]||{title:'Entreno',items:[]}, open=!!(ui.openDays||{})[d];
+    const pl=S.plan[d]||{title:'Entreno',items:[]}, open=E||!!(ui.openDays||{})[d];
     const mins=Math.round(pl.items.reduce((a,i)=>a+i.sets,0)*2.5);
-    return `<div class="card">
-      <div class="row between"><div class="grow" data-a="toggleDayCard" data-v="${d}" style="cursor:pointer" aria-expanded="${open}"><div class="tiny">${DN[d].toUpperCase()}</div>
-        <h2 style="margin:2px 0">${esc(pl.title)}</h2>
-        <div class="tiny">${pl.items.length} ejercicio${pl.items.length===1?'':'s'} · ~${mins} min · <span style="color:var(--pink-d)">${open?'Ocultar ▴':'Ver ejercicios ▾'}</span></div></div>
-      <button class="btn sm ghost" data-a="start" data-v="${d}" aria-label="Empezar entreno">${ic('play')}</button></div>
-      ${!open?'':`<button class="link mt" style="font-size:13px" data-a="renameDay" data-v="${d}">✏️ Cambiar nombre</button>`+pl.items.map((it,i)=>{ const e=ex(it.exId); return `<div class="item"><div class="emo">${exIcon(e)}</div><div class="grow"><div class="name">${esc(e.name)} <button class="link" style="font-size:12px;margin-left:4px" data-a="exVideo" data-id="${e.id}">${ic('video','width:14px;height:14px')} cómo se hace</button></div>
+    const row=(it,i)=>{ const e=ex(it.exId);
+      if(!E) return `<div class="item"><div class="emo">${exIcon(e)}</div><div class="grow"><div class="name">${esc(e.name)}</div><div class="tiny">${it.sets} × ${it.reps}${e.kind==='time'?' s':' reps'}</div></div><button class="x" data-a="exVideo" data-id="${e.id}" aria-label="Ver vídeo de cómo se hace">${ic('video')}</button></div>`;
+      return `<div class="item"><div class="emo">${exIcon(e)}</div><div class="grow"><div class="name">${esc(e.name)}</div>
         <div class="row mt" style="gap:6px"><div class="stp" style="width:118px"><button data-a="planAdj" data-d="${d}" data-i="${i}" data-f="sets" data-v="-1">−</button><input value="${it.sets}" readonly><span class="u">ser</span><button data-a="planAdj" data-d="${d}" data-i="${i}" data-f="sets" data-v="1">+</button></div>
         <span class="tiny">×</span><div class="stp" style="width:110px"><button data-a="planAdj" data-d="${d}" data-i="${i}" data-f="reps" data-v="${e.kind==='time'?-5:-1}">−</button><input value="${it.reps}" readonly><span class="u">${e.kind==='time'?'s':'rep'}</span><button data-a="planAdj" data-d="${d}" data-i="${i}" data-f="reps" data-v="${e.kind==='time'?5:1}">+</button></div></div></div>
-        <div style="display:flex;flex-direction:column;gap:4px"><button class="x" data-a="planUp" data-d="${d}" data-i="${i}" aria-label="Subir">${ic('arrowUp')}</button><button class="x" data-a="planDel" data-d="${d}" data-i="${i}" aria-label="Quitar">${ic('x')}</button></div></div>`; }).join('')+`
-      <button class="btn ghost mt" data-a="addEx" data-v="${d}">${ic('plus')} Añadir ejercicio</button>`}
+        <div style="display:flex;flex-direction:column;gap:4px"><button class="x" data-a="planUp" data-d="${d}" data-i="${i}" aria-label="Subir">${ic('arrowUp')}</button><button class="x" data-a="planDel" data-d="${d}" data-i="${i}" aria-label="Quitar">${ic('x')}</button></div></div>`; };
+    return `<div class="card">
+      <div class="row between"><div class="grow" data-a="toggleDayCard" data-v="${d}" style="cursor:pointer" aria-expanded="${open}"><div class="tiny">${DN[d].toUpperCase()} · ${citaTime(d)}</div>
+        <h2 style="margin:2px 0">${esc(pl.title)}</h2>
+        <div class="tiny">${pl.items.length} ejercicio${pl.items.length===1?'':'s'} · ~${mins} min${E?'':` · <span style="color:var(--pink-d)">${open?'Ocultar ▴':'Ver ejercicios ▾'}</span>`}</div></div>
+      ${E?'':`<button class="btn sm ghost" data-a="start" data-v="${d}" aria-label="Empezar entreno">${ic('play')}</button>`}</div>
+      ${E?`<div class="row mt" style="gap:10px"><label class="tiny" style="display:flex;align-items:center;gap:8px">HORA <input type="time" class="field" data-in="citaTime" data-v="${d}" value="${citaTime(d)}" style="width:150px;padding:8px 10px"></label><button class="link" style="font-size:13px" data-a="renameDay" data-v="${d}">✏️ Cambiar nombre</button></div>`:''}
+      ${open?pl.items.map(row).join(''):''}
+      ${E?`<button class="btn ghost mt" data-a="addEx" data-v="${d}">${ic('plus')} Añadir ejercicio</button>`:''}
     </div>`;}).join('');
-  return `<div class="wrap">${header('Mi plan','Toca un día para activarlo o quitarlo')+planSeg()+`<p class="tiny" style="margin:-6px 2px 10px">Con ${p.days.length} día${p.days.length>1?'s':''} tu semana es: <b>${(SPLITS[p.days.length]||[]).map(x=>tplById(x).title).join(' · ')}</b></p>`}
-    <div class="card"><div class="days">${DAYS.map(x=>`<button class="day ${p.days.includes(x)?'on':''}" data-a="toggleDay" data-v="${x}">${DL[x]}</button>`).join('')}</div></div>
-    ${daysHtml || '<div class="card soft center muted">Elige al menos un día arriba ☝️</div>'}
+  const pend=p.nextDays?`<div class="hint mt">${ic('calendar','width:15px;height:15px')} Desde el lunes entrenarás: <b>${DAYS.filter(d=>p.nextDays.includes(d)).map(d=>dayName(d)).join(', ')}</b></div>`:'';
+  return `<div class="wrap">${header('Mi plan','Tu compromiso de la semana')+planSeg()}
+    ${E?`<div class="card" style="border:1.5px solid var(--accent)"><div class="row between"><div><div class="name">Editando tu plan</div><div class="tiny">Los cambios de ejercicios y horas se aplican ya. Los de días, el lunes.</div></div><button class="btn sm" data-a="planEditDone">Listo</button></div>
+      <p class="tiny mt2">TUS DÍAS DE ENTRENO</p><div class="days mt">${DAYS.map(x=>`<button class="day ${draft.includes(x)?'on':''}" data-a="toggleDay" data-v="${x}">${DL[x]}</button>`).join('')}</div>${pend}</div>`
+    :`<div class="card"><div class="tiny">TUS CITAS</div>${DAYS.filter(d=>p.days.includes(d)).map(d=>`<div class="row between" style="padding:8px 0;border-bottom:1px solid var(--line)"><span class="name" style="text-transform:capitalize">${dayName(d)}</span><span class="pill">${citaTime(d)}</span></div>`).join('')}
+      ${pend}<div class="row mt2" style="gap:8px"><button class="btn sm ghost" data-a="ics">${ic('calendar')} Al calendario</button><button class="btn sm ghost" data-a="planEdit">${ic('edit')} Editar mi plan</button></div></div>`}
+    ${daysHtml}
     <div class="card"><h3>Mis ejercicios</h3><p class="muted">Añade los de tu tabla del gimnasio.</p>
       <button class="btn lila mt" data-a="library">Ver / crear ejercicios</button></div>
-    <p class="tiny center mt">Tu ciclo, tu cuenta y los ajustes están en <b>Yo → ⚙️ Ajustes</b></p></div>`;
+  </div>`;
 }
 
 function viewAjustes(){
@@ -1171,6 +1238,7 @@ function viewAjustes(){
 function viewLogros(){
   const L=level(S.xp), next=ROAD.find(r=>!S.road[r.id]);
   return `<div class="wrap">${header('Logros')}
+  ${challengeCard()}
   <div class="card hero"><div class="tiny">TU NIVEL</div><h2 style="font-size:26px">Nivel ${L.l+1} · ${L.name}</h2>
     <div class="bar mt"><i style="width:${L.cur/L.need*100}%"></i></div><div class="tiny mt">${L.cur} / ${L.need} XP para el siguiente nivel</div></div>
   <div class="card"><h2>Camino a la dominada</h2><p class="muted" style="margin-bottom:14px">Se marcan solos cuando lo registras entrenando. También puedes tocarlos.</p>
@@ -1390,7 +1458,7 @@ const A = {
   toAuth:()=>{ try{ localStorage.removeItem('glowfit-localmode'); }catch(e){} S=null; render(); },
   logout:async()=>{ if(!confirm('¿Cerrar sesión? Tus datos siguen guardados en la nube.')) return; await push(); await SB.auth.signOut(); onLogout(); },
   changePw:()=>newPasswordModal(),
-  onbNext:()=>{ if(ui.onb===0){ const n=$('#onbName').value.trim(); if(!n){ toast('Escribe tu nombre 💖'); return;} ui.onbData.name=n; } ui.onb++; render(); },
+  onbNext:()=>{ const tm=$('#onbTime'); if(tm&&tm.value) ui.onbData.time=tm.value; if(ui.onb===0){ const n=$('#onbName').value.trim(); if(!n){ toast('Escribe tu nombre 💖'); return;} ui.onbData.name=n; } ui.onb++; render(); },
   onbDay:el=>{ const d=+el.dataset.v, a=ui.onbData.days; ui.onbData.days=a.includes(d)?a.filter(x=>x!==d):[...a,d]; render(); },
   onbLvl:el=>{ ui.onbData.lvl=+el.dataset.v; render(); },
   onbPhoto:()=>{ const u=$('#onbUser'); if(u) ui.onbData.username=u.value; const i=document.createElement('input'); i.type='file'; i.accept='image/*';
@@ -1401,7 +1469,7 @@ const A = {
     el.disabled=true; let taken=false; try{ const r=await SB.rpc('find_friend_username',{p_username:u}); taken=!!(r.data&&r.data.length); }catch(e){}
     el.disabled=false; if(taken){ ui.onbData.username=u; toast(`😅 @${u} ya está cogido, prueba otro`); return; }
     ui.onbData.username=u; ui.onb++; render(); },
-  onbDone:()=>{ const d=ui.onbData; S.profile={name:d.name, days:d.days, since:Date.now()}; S.plan=buildPlan(d.days); if(SB&&USER) setupSocialProfile({...d});
+  onbDone:()=>{ const d=ui.onbData; S.profile={name:d.name, days:d.days, since:Date.now(), time:d.time||'18:30'}; S.plan=buildPlan(d.days); if(SB&&USER) setupSocialProfile({...d});
     const pre=[[],['r1','r2'],['r1','r2','r3','r4','r5']][d.lvl]; pre.forEach(id=>S.road[id]=Date.now());
     save(); render(); confetti(); toast(`¡Bienvenida, ${d.name}! 💖`); },
   start:el=>checkin(el.dataset.v),
@@ -1409,6 +1477,11 @@ const A = {
   ciEnergy:el=>{ ui.ci.energy=el.dataset.v; if(el.dataset.v==='low' || ui.ci.sym.length>=2){ ui.ci.step=2; ciRender(); } else A.ciGo({dataset:{v:'normal'}}); },
   ciGo:el=>{ const c=ui.ci; startWorkout(c.day, {...c.o, energy:c.energy||null, symptoms:c.sym, soft:c.o.soft||el.dataset.v==='soft'}); },
   meh:()=>mehModal(),
+  ics:()=>icsDownload(),
+  tips:()=>tipsModal(),
+  cycleTip:()=>{ const inf=cycleInfo(); if(!inf) return; const P=PHASES[inf.ph], tip=P.tips[(inf.day+new Date().getDate())%P.tips.length];
+    modal(`<div class="big-emo">${P.e}</div><h2 class="center">${tr('Día')} ${inf.day} · ${P.n}</h2><p class="muted center">${inf.ph==='tarde'?`Se esperaba hace ${-inf.next+1} día${-inf.next+1===1?'':'s'}`:inf.ph==='menstrual'?'Cuídate mucho 💖':`Próxima regla en ~${inf.next} día${inf.next===1?'':'s'}`}</p>
+      <div class="hint up mt2">💡 ${tip}</div><button class="btn mt2" data-a="periodToday">🩸 Me ha venido hoy</button><button class="btn ghost mt" data-a="tab" data-v="ajustes" onclick="closeModal()">Ajustes del ciclo</button>`); },
   setLang:el=>setLang(el.dataset.v),
   guide:()=>guideModal(0),
   guideGo:el=>guideModal(+el.dataset.v),
@@ -1500,9 +1573,19 @@ const A = {
       ${S.road[r.id]?`<p class="center mt2 name">✅ Conseguido el ${fmtD(S.road[r.id])}</p><button class="link mt" style="display:block;margin:12px auto 0;color:var(--ink-3)" data-a="roadUndo" data-v="${r.id}">Desmarcar</button>`:`<button class="btn mt2" data-a="roadMark" data-v="${r.id}">¡Ya lo he conseguido!</button>`}`); },
   roadMark:el=>{ S.road[el.dataset.v]=Date.now(); addXP(150); postActivity('road','',{id:el.dataset.v}); closeModal(); sweep(true); render(); confetti(); toast('+150 XP'); if(el.dataset.v==='r8'){ setTimeout(()=>confetti(80),600); } },
   roadUndo:el=>{ delete S.road[el.dataset.v]; save(); closeModal(); render(); },
-  toggleDay:el=>{ const d=+el.dataset.v, p=S.profile; if(p.days.includes(d)){ if(p.days.length===1){ toast('Necesitas al menos un día 💖'); return; } p.days=p.days.filter(x=>x!==d); } else p.days.push(d);
-    S.planStash=S.planStash||{}; for(const k in S.plan){ const t=S.plan[k].tpl; if(t) S.planStash[t]=S.plan[k]; }
-    S.plan=buildPlan(p.days, {...Object.fromEntries(Object.entries(S.planStash).map(([t,v])=>['s_'+t,v])), ...S.plan}); save(); render(); const n=p.days.length; toast(`🗓️ ${n} día${n>1?'s':''}: ${SPLITS[n].map(x=>tplById(x).title).join(' · ')}`); },
+  toggleDay:el=>{ const d=+el.dataset.v, p=S.profile, firstWeek=Date.now()-(p.since||0)<7*864e5;
+    let dr=[...(p.nextDays||p.days)]; dr=dr.includes(d)?dr.filter(x=>x!==d):[...dr,d];
+    if(!dr.length){ toast('Necesitas al menos un día 💖'); return; }
+    if(firstWeek){ p.days=dr; delete p.nextDays; delete p.nextFrom; S.plan=buildPlan(p.days, {...Object.fromEntries(Object.entries(S.planStash||{}).map(([t,v])=>['s_'+t,v])), ...S.plan}); save(); render(); return; }
+    const same=dr.length===p.days.length&&dr.every(x=>p.days.includes(x));
+    if(same){ delete p.nextDays; delete p.nextFrom; } else { p.nextDays=dr; p.nextFrom=weekStart(Date.now())+7*864e5; }
+    save(); render(); if(!same) toast('📅 Guardado: tu nueva semana empieza el lunes'); },
+  planEdit:()=>modal(`<div class="big-emo">${ic('edit','width:28px;height:28px;color:var(--accent)')}</div><h2 class="center">¿Cambiar tu plan?</h2>
+    <p class="muted center">Mejorar tu plan está genial. Cambiarlo para escaquearte, no tanto 😉</p>
+    <div class="hint mt2">Los cambios de ejercicios y horas se aplican ya. Los cambios de días empiezan el lunes: esta semana mantienes tu palabra.</div>
+    <button class="btn mt2" data-a="planEditGo">Sí, quiero mejorarlo</button><button class="btn ghost mt" data-a="close">Mejor lo mantengo</button>`),
+  planEditGo:()=>{ ui.planEdit=true; closeModal(); render(); scrollTo(0,0); },
+  planEditDone:()=>{ ui.planEdit=false; render(); scrollTo(0,0); toast('💪 Plan guardado. ¡A cumplir tus citas!'); },
   renameDay:el=>{ const d=el.dataset.v, n=prompt('Nombre del entreno:', S.plan[d].title); if(n&&n.trim()){ S.plan[d].title=n.trim(); save(); render(); } },
   planAdj:el=>{ const it=S.plan[el.dataset.d].items[+el.dataset.i], f=el.dataset.f; it[f]=Math.max(1, it[f]+ +el.dataset.v); save(); render(); },
   planDel:el=>{ S.plan[el.dataset.d].items.splice(+el.dataset.i,1); save(); render(); },
@@ -1553,6 +1636,7 @@ document.addEventListener('click', e=>{
 document.addEventListener('input', e=>{
   const el=e.target; if(!el.dataset || !el.dataset.in) return;
   if(el.dataset.in==='set'){ const s=S.active.entries[+el.dataset.e].sets[+el.dataset.s]; s[el.dataset.f]=el.value; if(el.dataset.f==='t'&&ui.holdT&&ui.holdT.e===+el.dataset.e&&ui.holdT.s===+el.dataset.s) ui.holdT=null; save(); }
+  if(el.dataset.in==='citaTime'){ if(!/^\d{2}:\d{2}$/.test(el.value)) return; S.profile.times={...(S.profile.times||{}), [el.dataset.v]:el.value}; save(); return; }
   if(el.dataset.in==='libQ'){ ui.libQ=el.value; const pos=el.selectionStart; const t=$('.sheet [data-a="newEx"]')?.dataset.v||''; libraryModal(t); const n=$('#libQ'); n.focus(); n.setSelectionRange(pos,pos); }
 });
 document.addEventListener('submit', async e=>{
@@ -1597,8 +1681,23 @@ document.addEventListener('keydown', e=>{ if(e.key==='Enter' && e.target.id==='o
 const FEATURES = {running:false};
 
 /* ---------- Estudios (todos con enlace a la fuente original) ---------- */
-const STUDY_CATS = {running:'Running', calor:'Calor', nutricion:'Nutrición', mujer:'Salud de la mujer', ciclo:'Ciclo', fuerza:'Fuerza'};
+const STUDY_CATS = {habito:'Hábito', running:'Running', calor:'Calor', nutricion:'Nutrición', mujer:'Salud de la mujer', ciclo:'Ciclo', fuerza:'Fuerza'};
 const STUDIES = [
+  {c:'habito', t:'Decide cuándo y dónde, y lo harás',
+   ref:'Gollwitzer y Sheeran (2006). Advances in Experimental Social Psychology 38:69–119.',
+   url:'https://www.socmot.uni-konstanz.de/publications/implementation-intentions-and-goal-achievement-meta-analysis-effects-and-processes',
+   dice:'Un metaanálisis de 94 estudios encontró que los planes «si-entonces» (cuándo, dónde y cómo vas a hacer algo) tienen un efecto de medio a grande para conseguir objetivos, sobre todo si de verdad quieres conseguirlos.',
+   app:'Por eso cada entreno es una cita con día y hora, y puedes añadirla a tu calendario.'},
+  {c:'habito', t:'Un mal día no rompe tu hábito',
+   ref:'Lally, van Jaarsveld, Potts y Wardle (2010). European Journal of Social Psychology 40(6):998–1009.',
+   url:'https://bps.org.uk/research-digest/how-form-habit',
+   dice:'Siguieron a 96 personas que intentaban crear un hábito: lo automático crece poco a poco con la repetición, y saltarse una vez no afectaba de forma importante al proceso. Para muchas personas, el hábito tarda más de lo que creemos en consolidarse.',
+   app:'Contamos citas cumplidas sin castigarte por un día perdido. La regla de oro: no fallar dos veces seguidas.'},
+  {c:'habito', t:'Guarda tu premio para el gym',
+   ref:'Milkman, Minson y Volpp (2014). Management Science 60(2):283–299.',
+   url:'https://pubmed.ncbi.nlm.nih.gov/25843979/',
+   dice:'Quienes solo podían escuchar sus audiolibros favoritos en el gimnasio fueron más a entrenar. A esto lo llaman «agrupar tentaciones»: juntar algo que te apetece con algo que te conviene.',
+   app:'Uno de nuestros trucos: guarda tu podcast o tu serie favorita solo para cuando entrenas.'},
   {run:true, c:'calor', t:'El calor ralentiza a todas, y más a quien va más despacio',
    ref:'Ely, Cheuvront, Roberts y Montain (2007). Medicine & Science in Sports & Exercise 39(3):487–493.',
    url:'https://experts.umn.edu/en/publications/impact-of-weather-on-marathon-running-performance/',

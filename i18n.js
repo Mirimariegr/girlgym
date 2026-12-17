@@ -2375,6 +2375,302 @@ window.I18N = {
 "Día": [
 "Day",
 "Dag"
+],
+"Ponle hora y lugar": [
+"Give it a time and place",
+"Gi det et tidspunkt og et sted"
+],
+"Decide: «si es lunes a las 18:30, salgo del trabajo y voy directa al gym». Los planes «si-entonces» ayudan muchísimo a cumplir.": [
+"Decide: \"if it's Monday at 18:30, I leave work and go straight to the gym\". \"If-then\" plans help a lot to follow through.",
+"Bestem deg: «hvis det er mandag kl. 18.30, går jeg rett fra jobb til treningssenteret». «Hvis-så»-planer hjelper veldig til å gjennomføre."
+],
+"La bolsa, la noche antes": [
+"Pack your bag the night before",
+"Pakk bagen kvelden før"
+],
+"Deja la bolsa preparada junto a la puerta. Por la mañana no tendrás que decidir nada: solo cogerla.": [
+"Leave your bag ready by the door. In the morning you won't have to decide anything: just grab it.",
+"Ha bagen klar ved døra. Om morgenen trenger du ikke bestemme noe: bare ta den med."
+],
+"Solo entra": [
+"Just walk in",
+"Bare gå inn"
+],
+"El objetivo de hoy es cruzar la puerta del gym. Si a los 5 minutos quieres irte, te vas. Casi nunca pasa.": [
+"Today's goal is just to walk through the gym door. If you want to leave after 5 minutes, you leave. It almost never happens.",
+"Dagens mål er bare å gå inn døra på treningssenteret. Vil du gå etter 5 minutter, så går du. Det skjer nesten aldri."
+],
+"Tu premio, solo en el gym": [
+"Your treat, only at the gym",
+"Belønningen din, bare på trening"
+],
+"Guarda tu podcast, serie o lista favorita solo para cuando entrenas. Tendrás ganas de ir para escucharla.": [
+"Save your favourite podcast, show or playlist only for when you train. You'll want to go just to listen.",
+"Spar favorittpodkasten, serien eller spillelisten din til når du trener. Da får du lyst til å dra for å høre på den."
+],
+"Fallar un día no rompe nada": [
+"Missing one day breaks nothing",
+"Én glipp ødelegger ingenting"
+],
+"Saltarte un entreno no deshace tu hábito. La regla de oro: nunca fallar dos veces seguidas.": [
+"Skipping one workout doesn't undo your habit. The golden rule: never miss twice in a row.",
+"Å hoppe over én økt ødelegger ikke vanen din. Gullregelen: aldri gå glipp av to på rad."
+],
+"Ve directa": [
+"Go straight there",
+"Dra rett dit"
+],
+"Si puedes, no pases por casa antes. El sofá es muy convincente.": [
+"If you can, don't go home first. The sofa is very persuasive.",
+"Hvis du kan, ikke dra hjem først. Sofaen er veldig overbevisende."
+],
+"Queda con una amiga": [
+"Meet a friend",
+"Avtal med en venninne"
+],
+"Si alguien te espera, es mucho más difícil escaquearse. Invítala a GirlGym y entrenad el mismo día.": [
+"If someone's waiting for you, it's much harder to bail. Invite her to GirlGym and train on the same day.",
+"Hvis noen venter på deg, er det mye vanskeligere å snike seg unna. Inviter henne til GirlGym og tren samme dag."
+],
+"Ropa que te haga sentir bien": [
+"Clothes that make you feel good",
+"Klær du føler deg bra i"
+],
+"Elige ropa de deporte en la que te sientas a gusto. Ir cómoda quita mucha vergüenza.": [
+"Pick workout clothes you feel comfortable in. Feeling comfortable takes away a lot of self-consciousness.",
+"Velg treningsklær du trives i. Å føle seg komfortabel tar bort mye av ubehaget."
+],
+"Plan B de 20 minutos": [
+"20-minute plan B",
+"Plan B på 20 minutter"
+],
+"¿Vas justa? Haz solo los dos primeros ejercicios. Un entreno corto vale mucho más que ninguno.": [
+"Short on time? Do just the first two exercises. A short workout is worth much more than none.",
+"Dårlig tid? Gjør bare de to første øvelsene. En kort økt er mye bedre enn ingen."
+],
+"Piensa en la salida": [
+"Think about walking out",
+"Tenk på følelsen etterpå"
+],
+"No pienses en lo que cuesta empezar: piensa en cómo te vas a sentir al salir. Esa sensación es tuya.": [
+"Don't think about how hard it is to start: think about how you'll feel walking out. That feeling is yours.",
+"Ikke tenk på hvor tungt det er å starte: tenk på hvordan du føler deg når du går ut. Den følelsen er din."
+],
+"Trátalo como una cita": [
+"Treat it like an appointment",
+"Behandle det som en avtale"
+],
+"Apunta tus entrenos en el calendario como si fueran una cita médica. No se cancela por pereza.": [
+"Put your workouts in your calendar like a doctor's appointment. You don't cancel it out of laziness.",
+"Før opp øktene i kalenderen som en legetime. Den avlyser du ikke fordi du er lat."
+],
+"Nadie te mira tanto": [
+"Nobody's watching you that much",
+"Ingen ser så mye på deg"
+],
+"Al principio parece que todo el mundo te mira. En realidad cada una va a lo suyo. Ve en horas tranquilas si te ayuda.": [
+"At first it feels like everyone is watching you. Really, everyone is focused on themselves. Go at quieter times if it helps.",
+"I starten føles det som om alle ser på deg. Egentlig er alle opptatt med sitt. Dra når det er rolig hvis det hjelper."
+],
+"Tu cita contigo misma. ¡Bolsa lista!": [
+"Your date with yourself. Bag ready!",
+"Avtalen med deg selv. Bagen klar!"
+],
+"Tu cita con GirlGym en 30 min. ¡Bolsa lista!": [
+"Your GirlGym appointment is in 30 min. Bag ready!",
+"GirlGym-avtalen din er om 30 min. Bagen klar!"
+],
+"📅 Abre el archivo para añadir tus citas al calendario": [
+"📅 Open the file to add your appointments to your calendar",
+"📅 Åpne filen for å legge avtalene inn i kalenderen"
+],
+"Trucos para ir al gym": [
+"Tricks for getting to the gym",
+"Triks for å komme seg på trening"
+],
+"Lo más difícil es ir. Esto ayuda:": [
+"The hardest part is going. This helps:",
+"Det vanskeligste er å dra. Dette hjelper:"
+],
+"Ver los estudios": [
+"See the studies",
+"Se studiene"
+],
+"Mañana": [
+"Tomorrow",
+"I morgen"
+],
+"PRÓXIMA CITA": [
+"NEXT APPOINTMENT",
+"NESTE AVTALE"
+],
+"¡Cita cumplida!": [
+"Appointment kept!",
+"Avtalen er holdt!"
+],
+"Hoy descansas": [
+"You're resting today",
+"Du hviler i dag"
+],
+"Has escuchado a tu cuerpo, y eso también es entrenar 💖": [
+"You listened to your body, and that's training too 💖",
+"Du har lyttet til kroppen, og det er også trening 💖"
+],
+"Hoy toca descanso": [
+"Rest day today",
+"Hviledag i dag"
+],
+"Los músculos crecen descansando.": [
+"Muscles grow while you rest.",
+"Musklene vokser når du hviler."
+],
+"Quiero entrenar igualmente": [
+"I want to train anyway",
+"Jeg vil trene likevel"
+],
+"CITAS DE ESTA SEMANA": [
+"THIS WEEK'S APPOINTMENTS",
+"UKENS AVTALER"
+],
+"Añadir mis citas al calendario": [
+"Add my appointments to my calendar",
+"Legg avtalene i kalenderen"
+],
+"TRUCO DEL DÍA": [
+"TIP OF THE DAY",
+"DAGENS TRIKS"
+],
+"Ajustes del ciclo": [
+"Cycle settings",
+"Syklusinnstillinger"
+],
+"Hábito": [
+"Habit",
+"Vane"
+],
+"HÁBITO": [
+"HABIT",
+"VANE"
+],
+"Decide cuándo y dónde, y lo harás": [
+"Decide when and where, and you'll do it",
+"Bestem når og hvor, så gjør du det"
+],
+"Un metaanálisis de 94 estudios encontró que los planes «si-entonces» (cuándo, dónde y cómo vas a hacer algo) tienen un efecto de medio a grande para conseguir objetivos, sobre todo si de verdad quieres conseguirlos.": [
+"A meta-analysis of 94 studies found that \"if-then\" plans (when, where and how you'll do something) have a medium-to-large effect on reaching goals, especially when you really want to reach them.",
+"En metaanalyse av 94 studier fant at «hvis-så»-planer (når, hvor og hvordan du skal gjøre noe) har middels til stor effekt på å nå mål, særlig når du virkelig vil nå dem."
+],
+"Por eso cada entreno es una cita con día y hora, y puedes añadirla a tu calendario.": [
+"That's why every workout is an appointment with a day and time, and you can add it to your calendar.",
+"Derfor er hver økt en avtale med dag og klokkeslett, og du kan legge den i kalenderen."
+],
+"Gollwitzer y Sheeran (2006). Advances in Experimental Social Psychology 38:69–119.": [
+"Gollwitzer and Sheeran (2006). Advances in Experimental Social Psychology 38:69–119.",
+"Gollwitzer og Sheeran (2006). Advances in Experimental Social Psychology 38:69–119."
+],
+"Un mal día no rompe tu hábito": [
+"One bad day doesn't break your habit",
+"Én dårlig dag ødelegger ikke vanen"
+],
+"Siguieron a 96 personas que intentaban crear un hábito: lo automático crece poco a poco con la repetición, y saltarse una vez no afectaba de forma importante al proceso. Para muchas personas, el hábito tarda más de lo que creemos en consolidarse.": [
+"They followed 96 people trying to build a habit: automaticity grows little by little with repetition, and missing once didn't meaningfully affect the process. For many people, a habit takes longer to settle than we think.",
+"De fulgte 96 personer som prøvde å bygge en vane: det automatiske vokser gradvis med gjentakelse, og å hoppe over én gang påvirket ikke prosessen nevneverdig. For mange tar det lengre tid enn vi tror før vanen sitter."
+],
+"Contamos citas cumplidas sin castigarte por un día perdido. La regla de oro: no fallar dos veces seguidas.": [
+"We count kept appointments without punishing you for a missed day. The golden rule: don't miss twice in a row.",
+"Vi teller holdte avtaler uten å straffe deg for en tapt dag. Gullregelen: ikke gå glipp av to på rad."
+],
+"Lally, van Jaarsveld, Potts y Wardle (2010). European Journal of Social Psychology 40(6):998–1009.": [
+"Lally, van Jaarsveld, Potts and Wardle (2010). European Journal of Social Psychology 40(6):998–1009.",
+"Lally, van Jaarsveld, Potts og Wardle (2010). European Journal of Social Psychology 40(6):998–1009."
+],
+"Guarda tu premio para el gym": [
+"Save your treat for the gym",
+"Spar belønningen til treningen"
+],
+"Quienes solo podían escuchar sus audiolibros favoritos en el gimnasio fueron más a entrenar. A esto lo llaman «agrupar tentaciones»: juntar algo que te apetece con algo que te conviene.": [
+"People who could only listen to their favourite audiobooks at the gym went to train more often. It's called \"temptation bundling\": pairing something you want with something that's good for you.",
+"De som bare kunne høre favorittlydbøkene sine på treningssenteret, trente oftere. Det kalles «fristelsespakking»: å koble noe du har lyst på med noe som er bra for deg."
+],
+"Uno de nuestros trucos: guarda tu podcast o tu serie favorita solo para cuando entrenas.": [
+"One of our tricks: save your favourite podcast or show only for when you train.",
+"Et av triksene våre: spar favorittpodkasten eller -serien til når du trener."
+],
+"Milkman, Minson y Volpp (2014). Management Science 60(2):283–299.": [
+"Milkman, Minson and Volpp (2014). Management Science 60(2):283–299.",
+"Milkman, Minson og Volpp (2014). Management Science 60(2):283–299."
+],
+"Tu compromiso de la semana": [
+"Your commitment for the week",
+"Ukens forpliktelse"
+],
+"Editando tu plan": [
+"Editing your plan",
+"Du redigerer planen"
+],
+"Los cambios de ejercicios y horas se aplican ya. Los de días, el lunes.": [
+"Exercise and time changes apply now. Day changes apply on Monday.",
+"Endringer i øvelser og klokkeslett gjelder nå. Endringer i dager gjelder fra mandag."
+],
+"Listo": [
+"Done",
+"Ferdig"
+],
+"TUS DÍAS DE ENTRENO": [
+"YOUR TRAINING DAYS",
+"TRENINGSDAGENE DINE"
+],
+"TUS CITAS": [
+"YOUR APPOINTMENTS",
+"AVTALENE DINE"
+],
+"Al calendario": [
+"To calendar",
+"Til kalenderen"
+],
+"Editar mi plan": [
+"Edit my plan",
+"Rediger planen"
+],
+"Desde el lunes entrenarás:": [
+"From Monday you'll train:",
+"Fra mandag trener du:"
+],
+"HORA": [
+"TIME",
+"KLOKKESLETT"
+],
+"📅 Guardado: tu nueva semana empieza el lunes": [
+"📅 Saved: your new week starts on Monday",
+"📅 Lagret: den nye uken din starter mandag"
+],
+"¿Cambiar tu plan?": [
+"Change your plan?",
+"Endre planen?"
+],
+"Mejorar tu plan está genial. Cambiarlo para escaquearte, no tanto 😉": [
+"Improving your plan is great. Changing it to dodge workouts, not so much 😉",
+"Å forbedre planen er supert. Å endre den for å slippe unna, ikke så mye 😉"
+],
+"Los cambios de ejercicios y horas se aplican ya. Los cambios de días empiezan el lunes: esta semana mantienes tu palabra.": [
+"Exercise and time changes apply now. Day changes start on Monday: this week you keep your word.",
+"Endringer i øvelser og klokkeslett gjelder nå. Endringer i dager starter mandag: denne uken holder du ordet ditt."
+],
+"Sí, quiero mejorarlo": [
+"Yes, I want to improve it",
+"Ja, jeg vil forbedre den"
+],
+"Mejor lo mantengo": [
+"I'll keep it",
+"Jeg beholder den"
+],
+"💪 Plan guardado. ¡A cumplir tus citas!": [
+"💪 Plan saved. Time to keep your appointments!",
+"💪 Planen er lagret. Nå gjelder det å holde avtalene!"
+],
+"¿A qué hora vas a ir? Será tu cita contigo misma.": [
+"What time will you go? It'll be your appointment with yourself.",
+"Når skal du dra? Det blir avtalen med deg selv."
 ]
 };
 
@@ -2382,6 +2678,8 @@ window.I18N = {
 const _t=s=>tr(s);
 const _pl=(n,a,b)=>+n===1?a:b;
 window.I18N_RULES = [
+  [/^TU CITA DE HOY · (.+)$/, ["TODAY'S APPOINTMENT · $1",'DAGENS AVTALE · $1']],
+  [/^(LUNES|MARTES|MIÉRCOLES|JUEVES|VIERNES|SÁBADO|DOMINGO) · (.+)$/, [(d,t)=>_t(d)+' · '+t,(d,t)=>_t(d)+' · '+t]],
   [/^¡(?:Holi|Hola|Hey), (.+)!$/, ['Hi, $1!','Hei, $1!']],
   [/^¡Bienvenida, (.+)! 💖$/, ['Welcome, $1! 💖','Velkommen, $1! 💖']],
   [/^¡Hola(?:, (.+))?! Soy$/, [(n)=>n?`Hi, ${n}! I'm`:"Hi! I'm",(n)=>n?`Hei, ${n}! Jeg er`:'Hei! Jeg er']],
