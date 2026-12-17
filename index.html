@@ -318,6 +318,9 @@ const DEFAULT_EX = [
   {id:'wall_walk', name:'Caminata por la pared',         emoji:'🧱', kind:'reps'},
   {id:'hs_chest',  name:'Pino de cara a la pared',       emoji:'🤸‍♀️', kind:'time'},
   {id:'hs_free',   name:'Pino libre',                    emoji:'🤸‍♀️', kind:'time'},
+  {id:'sl_bridge', name:'Puente de glúteo a una pierna', emoji:'🍑', kind:'reps'},
+  {id:'bulgarian', name:'Sentadilla búlgara',            emoji:'🦵', kind:'weight'},
+  {id:'band_walk', name:'Paseo lateral con banda',       emoji:'🍑', kind:'reps'},
 ];
 
 const TEMPLATES = [
@@ -637,7 +640,7 @@ function curChallenge(){ const k=weekKey(Date.now()); return S.challenges[k]; }
 function challengeOptions(){ const k=weekKey(Date.now()); let h=0; for(const c of k) h=(h*31+c.charCodeAt(0))>>>0; const pool=[...CHALLENGES]; const out=[]; while(out.length<3){ h=(h*1103515245+12345)>>>0; out.push(pool.splice(h%pool.length,1)[0]); } return out; }
 function challengeProgress(c){ const def=CHALLENGES.find(x=>x.id===c.id); return {def, val:Math.min(def.goal, def.m(thisWeekW()))}; }
 function checkChallenge(){ const c=curChallenge(); if(!c||c.done) return null; const p=challengeProgress(c); if(p.val>=p.def.goal){ c.done=Date.now(); addXP(120); return p.def; } return null; }
-function sweep(silent){ const hsg=(typeof checkHS==='function')?checkHS():[]; hsg.forEach(x=>setTimeout(()=>{ toast(`${x.e} Handstand: ${x.t}`); confetti(40); },500)); const gg=(typeof checkGG==='function')?checkGG():[]; gg.forEach(x=>setTimeout(()=>{ toast(`${x.e} ¡Misión cumplida! +100 XP`); confetti(40); },300)); const r=checkRoad(), c=checkChallenge(), b=checkBadges(); save(); r.forEach(x=>postActivity('road','',{id:x.id})); b.forEach(x=>postActivity('badge','',{id:x.id})); if(!silent){ const msgs=[...r.map(x=>x.e+' Camino: '+x.t), ...(c?['🎯 ¡Reto conseguido! '+c.t]:[]), ...b.map(x=>x.e+' Insignia: '+x.t)]; msgs.forEach((m,i)=>setTimeout(()=>toast(m),i*1400)); if(msgs.length) confetti(); } return {r,c,b}; }
+function sweep(silent){ const bog=(typeof checkBooty==='function')?checkBooty():[]; bog.forEach(x=>setTimeout(()=>{ toast(`${x.e} Super Booty: ${x.t()}`); confetti(40); },700)); const hsg=(typeof checkHS==='function')?checkHS():[]; hsg.forEach(x=>setTimeout(()=>{ toast(`${x.e} Handstand: ${x.t}`); confetti(40); },500)); const gg=(typeof checkGG==='function')?checkGG():[]; gg.forEach(x=>setTimeout(()=>{ toast(`${x.e} ¡Misión cumplida! +100 XP`); confetti(40); },300)); const r=checkRoad(), c=checkChallenge(), b=checkBadges(); save(); r.forEach(x=>postActivity('road','',{id:x.id})); b.forEach(x=>postActivity('badge','',{id:x.id})); if(!silent){ const msgs=[...r.map(x=>x.e+' Camino: '+x.t), ...(c?['🎯 ¡Reto conseguido! '+c.t]:[]), ...b.map(x=>x.e+' Insignia: '+x.t)]; msgs.forEach((m,i)=>setTimeout(()=>toast(m),i*1400)); if(msgs.length) confetti(); } return {r,c,b}; }
 
 /* =========================================================
    VISTAS
@@ -829,7 +832,7 @@ function postHtml(p){
   const extra=`${p.text&&p.kind!=='answer'?`<div class="mt" style="font-size:16px;white-space:pre-wrap" data-notr>${esc(p.text)}</div>`:''}${img?`<img src="${img}" alt="Foto de ${esc(w.name)}" loading="lazy" style="width:100%;border-radius:18px;margin-top:10px;display:block">`:''}`;
   if(p.kind==='workout') body=`<b>${esc(w.name)}</b>${fb(w)} ${w.me?'has':'ha'} ${d.run?'corrido':'entrenado'}${extra}<div class="row mt" style="gap:6px;flex-wrap:wrap"><span class="pill pk">${esc(d.title||'Entreno')}</span>${d.min?`<span class="pill">${d.min} min</span>`:''}${d.km?`<span class="pill">${String(d.km).replace('.',',')} km</span>`:''}${d.sets?`<span class="pill">${d.sets} series</span>`:''}${d.prs?`<span class="pill mn">🏆 ${d.prs} récord${d.prs>1?'s':''}</span>`:''}</div>`;
   else if(p.kind==='post') body=`<b>${esc(w.name)}</b>${fb(w)}${extra}`;
-  else if(p.kind==='badge'){ const gs=(String(d.id||'').startsWith('gg_')&&GG_STEPS.find(x=>'gg_'+x.id===d.id))||(String(d.id||'').startsWith('hs_')&&HS_STEPS.find(x=>'hs_'+x.id===d.id)), b=gs?{e:gs.e,t:gs.t}:(BADGES.find(x=>x.id===d.id)||{e:'🏅',t:'una insignia'}); body=`${b.e} <b>${esc(w.name)}</b>${fb(w)} ${w.me?'has':'ha'} conseguido la insignia <b>${b.t}</b>`; }
+  else if(p.kind==='badge'){ const gs=(String(d.id||'').startsWith('gg_')&&GG_STEPS.find(x=>'gg_'+x.id===d.id))||(String(d.id||'').startsWith('hs_')&&HS_STEPS.find(x=>'hs_'+x.id===d.id))||(String(d.id||'').startsWith('bo_')&&BOOTY_STEPS.find(x=>'bo_'+x.id===d.id)), b=gs?{e:gs.e,t:typeof gs.t==='function'?gs.t():gs.t}:(BADGES.find(x=>x.id===d.id)||{e:'🏅',t:'una insignia'}); body=`${b.e} <b>${esc(w.name)}</b>${fb(w)} ${w.me?'has':'ha'} conseguido la insignia <b>${b.t}</b>`; }
   else if(p.kind==='road'){ const r=ROAD.find(x=>x.id===d.id)||{e:'',t:'un paso'}; body= d.id==='r8'?`👑 <b>¡${esc(w.name.toUpperCase())} ${w.me?'HAS':'HA'} HECHO SU PRIMERA DOMINADA!</b>`:`${r.e} <b>${esc(w.name)}</b>${fb(w)} ${w.me?'avanzas':'avanza'} hacia la dominada: <b>${r.t}</b>`; }
   else if(p.kind==='answer') body=`<div class="tiny">${w.me?'TU RESPUESTA':esc(w.name.toUpperCase())+' RESPONDIÓ'} · ${esc(QUESTIONS[d.q]||'')}</div><div class="mt" style="font-size:16px" data-notr>${esc(p.text||'')}</div>`;
   const rs=(ui.soc.reactions||[]).filter(r=>r.post_id===p.id), mine=rs.find(r=>r.user_id===USER.id), reps=(ui.soc.replies||[]).filter(r=>r.post_id===p.id), open=ui.openPost===p.id;
@@ -1334,7 +1337,7 @@ function viewWorkout(){
     <button class="btn ghost mt" data-a="finish">Terminar aquí</button></div></div>`:''}
   <div class="wrap">
   ${A.entries.map((en,ei)=>{ const e=ex(en.exId), k=e.kind, t2=k!=='weight';
-    return `<div class="card"><div class="row"><div class="emo">${exIcon(e)}</div><div class="grow"><div class="name">${esc(e.name)}</div>${en.blk?`<div class="tiny" style="color:var(--accent-d)">${en.blk==='handstand'?'🤸‍♀️ BLOQUE HANDSTAND':'🧘‍♀️ BLOQUE APERTURA'}</div>`:''}<div class="tiny">Objetivo: ${en.sets.length} × ${en.target}${k==='time'?' s':' reps'}</div></div><button class="x" data-a="exVideo" data-id="${e.id}" aria-label="Ver vídeo de cómo se hace" style="margin-right:6px">${ic('video')}</button><button class="x" data-a="coachHelp" data-e="${ei}" aria-label="Ayuda con este ejercicio" style="margin-right:6px">${ic('chat')}</button><button class="x" data-a="woDelEx" data-e="${ei}" aria-label="Quitar ejercicio">${ic('x')}</button></div>
+    return `<div class="card"><div class="row"><div class="emo">${exIcon(e)}</div><div class="grow"><div class="name">${esc(e.name)}</div>${en.blk?`<div class="tiny" style="color:var(--accent-d)">${en.blk==='handstand'?'🤸‍♀️ BLOQUE HANDSTAND':en.blk==='booty'?'🍑 BLOQUE BOOTY':'🧘‍♀️ BLOQUE APERTURA'}</div>`:''}<div class="tiny">Objetivo: ${en.sets.length} × ${en.target}${k==='time'?' s':' reps'}</div></div><button class="x" data-a="exVideo" data-id="${e.id}" aria-label="Ver vídeo de cómo se hace" style="margin-right:6px">${ic('video')}</button><button class="x" data-a="coachHelp" data-e="${ei}" aria-label="Ayuda con este ejercicio" style="margin-right:6px">${ic('chat')}</button><button class="x" data-a="woDelEx" data-e="${ei}" aria-label="Quitar ejercicio">${ic('x')}</button></div>
       ${en.hint?`<div class="hint ${en.up?'up':''}">${en.hint}</div>`:''}
       <div class="colh ${t2?'t2':''}"><span>#</span>${k==='weight'?'<span>kg</span><span>reps</span>':k==='time'?'<span>segundos</span>':'<span>reps</span>'}<span>✓</span></div>
       ${en.sets.map((s,si)=>`<div class="set ${t2?'t2':''} ${s.done?'done':''}"><div class="n">${si+1}</div>
@@ -1706,8 +1709,18 @@ document.addEventListener('keydown', e=>{ if(e.key==='Enter' && e.target.id==='o
 const FEATURES = {running:false};
 
 /* ---------- Estudios (todos con enlace a la fuente original) ---------- */
-const STUDY_CATS = {habito:'Hábito', flex:'Flexibilidad', running:'Running', calor:'Calor', nutricion:'Nutrición', mujer:'Salud de la mujer', ciclo:'Ciclo', fuerza:'Fuerza'};
+const STUDY_CATS = {habito:'Hábito', musculo:'Músculo', flex:'Flexibilidad', running:'Running', calor:'Calor', nutricion:'Nutrición', mujer:'Salud de la mujer', ciclo:'Ciclo', fuerza:'Fuerza'};
 const STUDIES = [
+  {c:'musculo', t:'Más series a la semana, más músculo',
+   ref:'Schoenfeld, Ogborn y Krieger (2016). Journal of Sports Sciences.',
+   url:'https://pubmed.ncbi.nlm.nih.gov/27433992/',
+   dice:'Un metaanálisis de 15 estudios encontró una relación dosis-respuesta: cuantas más series semanales por grupo muscular, más crece el músculo (los datos llegaban hasta unas 10 series semanales).',
+   app:'Por eso el objetivo Super Booty añade series de glúteo a tus entrenos y te avisa cuando toca subir peso.'},
+  {c:'musculo', t:'Las mujeres ganan músculo igual que los hombres',
+   ref:'Roberts, Nuckols y Krieger (2020). Journal of Strength and Conditioning Research.',
+   url:'https://pubmed.ncbi.nlm.nih.gov/32218059/',
+   dice:'Con el mismo entrenamiento, mujeres y hombres ganaron músculo y fuerza en las piernas en proporciones parecidas. En fuerza relativa del tren superior, las mujeres mejoraron incluso más.',
+   app:'Entrena con cargas de verdad: tu cuerpo responde igual de bien.'},
   {c:'flex', t:'Para ganar flexibilidad, cuenta el tiempo a la semana',
    ref:'Thomas, Bianco, Paoli y Palma (2018). International Journal of Sports Medicine 39(4):243–254.',
    url:'https://pubmed.ncbi.nlm.nih.gov/29506306/',
@@ -2123,7 +2136,7 @@ const GOALS = {
   pullup:   {n:'Pull-up', e:'👑', d:'Tu primera dominada, paso a paso'},
   splits:   {n:'Apertura de piernas', e:'🧘‍♀️', d:'Bajar centímetros hasta llegar al suelo'},
   handstand:{n:'Handstand', e:'🤸‍♀️', d:'Aguantar el pino, paso a paso'},
-  booty:    {n:'Super Booty', e:'🍑', d:'Glúteos más fuertes', soon:true},
+  booty:    {n:'Super Booty', e:'🍑', d:'Glúteos más fuertes, con marcas medibles'},
 };
 const SPLIT_STEPS = [50,40,30,20,10,5,0];   // cm del suelo (lateral o frontal)
 const SPLIT_BLOCK = {comp:[['lunge_hf',2,45],['pancake',2,45],['side_split',2,45]],
@@ -2137,6 +2150,7 @@ function goalProgress(g){
   if(g==='splits'){ const b=splitBest().any; const n=b==null?0:SPLIT_STEPS.filter(v=>b<=v).length; return {n, of:SPLIT_STEPS.length, best:b}; }
   if(g==='gymgirl'){ const n=GG_STEPS.filter(x=>(S.gg||{})[x.id]).length; return {n, of:GG_STEPS.length}; }
   if(g==='handstand'){ const n=HS_STEPS.filter(x=>(S.hs||{})[x.id]).length; return {n, of:HS_STEPS.length}; }
+  if(g==='booty'){ const n=BOOTY_STEPS.filter(x=>(S.booty||{})[x.id]).length; return {n, of:BOOTY_STEPS.length}; }
   return {n:0, of:1};
 }
 function checkSplitSteps(){ const b=splitBest().any; if(b==null) return []; S.splitDone=S.splitDone||{}; const got=[];
@@ -2145,7 +2159,7 @@ const splitStepName = v => v===0 ? '¡Apertura completa: al suelo!' : `A ${v} cm
 function splitBlockEntries(){
   const g=goals(), out=[];
   const add=(name,B)=>{ const blk=g.main===name?B.main:g.comp===name?B.comp:null; if(blk) blk.forEach(([id,s,r])=>out.push({...makeEntry(id,s,r,false), blk:name})); };
-  const B={splits:SPLIT_BLOCK, handstand:(typeof HS_BLOCK!=='undefined')?HS_BLOCK:null}; [g.main,g.comp].forEach(n=>{ if(n&&B[n]) add(n,B[n]); });
+  const B={splits:SPLIT_BLOCK, handstand:(typeof HS_BLOCK!=='undefined')?HS_BLOCK:null, booty:(typeof BOOTY_BLOCK!=='undefined')?BOOTY_BLOCK:null}; [g.main,g.comp].forEach(n=>{ if(n&&B[n]) add(n,B[n]); });
   return out;
 }
 function goalChip(){ const g=goals(), G=GOALS[g.main], p=goalProgress(g.main);
@@ -2171,6 +2185,7 @@ function goalCard(g, role){
       <div class="road mt2">${SPLIT_STEPS.map((v,i)=>{ const done=p.best!=null&&p.best<=v; return `<div class="step ${done?'done':v===nextV?'next':''}"><div class="bub">${done?ic('check','width:18px;height:18px'):i+1}</div><div class="grow"><div class="tt">${splitStepName(v)}</div>${done&&S.splitDone&&S.splitDone[v]?`<div class="muted">✅ ${fmtD(S.splitDone[v])}</div>`:''}</div></div>`; }).join('')}</div>
       <p class="tiny mt">Tensión sí, dolor no. Se trabaja con un bloque de estiramientos y fuerza al final de tus entrenos.</p>`; }
   if(g==='handstand') body=hsCard();
+  if(g==='booty') body=bootyCard();
   if(g==='gymgirl') body=`<p class="muted" style="margin-bottom:6px">Misiones de confianza, de una en una. Sin prisa y sin comparaciones.</p>${ggCard()}`;
   if(role==='comp'&&!ui.compOpen) body=`${g==='splits'?`<button class="btn ghost mt" data-a="measure">${ic('chart')} Medir hoy</button>`:''}<button class="link mt" style="display:block" data-a="compToggle">Ver pasos ▾</button>`;
   else if(role==='comp') body+=`<button class="link mt" style="display:block" data-a="compToggle">Ocultar ▴</button>`;
@@ -2204,7 +2219,7 @@ function measureModal(){
 Object.assign(A,{
   goalsPick:()=>{ ui.gsel=null; goalsModal(); },
   gPick:el=>{ const r=el.dataset.r, v=el.dataset.v||null; ui.gsel[r]=v; if(r==='main'&&ui.gsel.comp===v) ui.gsel.comp=null; goalsModal(); },
-  gSave:()=>{ const was=goals().main; S.goals={...ui.gsel}; ui.gsel=null; if((was==='gymgirl')!==(S.goals.main==='gymgirl')){ S.planStash=S.planStash||{}; for(const k in S.plan){ const t=S.plan[k].tpl; if(t) S.planStash[t]=S.plan[k]; } S.plan=buildPlan(S.profile.days, Object.fromEntries(Object.entries(S.planStash).map(([t,v])=>['s_'+t,v]))); } save(); closeModal(); render(); toast('🎯 ¡Objetivos guardados!'); },
+  gSave:()=>{ const was=goals().main; S.goals={...ui.gsel}; ui.gsel=null; if((was==='gymgirl')!==(S.goals.main==='gymgirl')){ S.planStash=S.planStash||{}; for(const k in S.plan){ const t=S.plan[k].tpl; if(t) S.planStash[t]=S.plan[k]; } S.plan=buildPlan(S.profile.days, Object.fromEntries(Object.entries(S.planStash).map(([t,v])=>['s_'+t,v]))); } save(); closeModal(); render(); toast('🎯 ¡Objetivos guardados!'); if(hasGoal('booty')&&!S.profile.bw) setTimeout(()=>A.bwSet(),600); },
   measure:()=>measureModal(),
   compToggle:()=>{ ui.compOpen=!ui.compOpen; render(); },
   onbGoal:el=>{ const r=el.dataset.r, v=el.dataset.v||null; ui.onbData.goals=ui.onbData.goals||{main:'gymgirl',comp:null}; ui.onbData.goals[r]=v; if(r==='main'&&ui.onbData.goals.comp===v) ui.onbData.goals.comp=null; render(); },
@@ -2288,6 +2303,41 @@ Object.assign(A,{
   hsMark:el=>{ S.hs=S.hs||{}; S.hs[el.dataset.v]=Date.now(); addXP(150); save(); closeModal(); render(); confetti(50); toast('+150 XP');
     postActivity('badge','',{id:'hs_'+el.dataset.v}); },
 });
+
+/* ---------- Super Booty ---------- */
+// Marcas relativas a tu peso corporal (si no lo indicas, usamos 60 kg como referencia).
+const bw = () => +(S.profile&&S.profile.bw) || 60;
+const kgOf = f => Math.max(2.5, Math.round(bw()*f/2.5)*2.5);
+const BOOTY_STEPS = [
+  {id:'b1', e:'🌱', ex:'sl_bridge', reps:10, t:()=>'Puente a una pierna: 10 por pierna', tip:'Empuja con el talón y aprieta el glúteo arriba un segundo.'},
+  {id:'b2', e:'🍑', ex:'hip', f:.5, reps:10, t:()=>`Hip thrust: 10 reps con ${kgOf(.5)} kg`, tip:'Barbilla al pecho, costillas abajo y bloquea arriba apretando glúteos.'},
+  {id:'b3', e:'🦵', ex:'bulgarian', reps:10, t:()=>'Sentadilla búlgara: 10 por pierna', tip:'Pie de atrás en un banco, torso un poco inclinado para cargar más el glúteo.'},
+  {id:'b4', e:'🏋️‍♀️', ex:'rdl', f:.5, reps:10, t:()=>`Peso muerto rumano: 10 reps con ${kgOf(.5)} kg`, tip:'Cadera atrás, espalda neutra y la barra pegada a las piernas.'},
+  {id:'b5', e:'💪', ex:'hip', f:1, reps:8, t:()=>`Hip thrust: 8 reps con ${kgOf(1)} kg (tu peso)`, tip:'Sube el peso poco a poco: la app te avisa cuando toca.'},
+  {id:'b6', e:'🔥', ex:'sl_bridge', reps:20, t:()=>'Puente a una pierna: 20 por pierna', tip:'Lento y controlado. Si quema, vas bien.'},
+  {id:'b7', e:'🌟', ex:'rdl', f:.75, reps:8, t:()=>`Peso muerto rumano: 8 reps con ${kgOf(.75)} kg`, tip:'Técnica primero: si la espalda se redondea, baja el peso.'},
+  {id:'b8', e:'👑', ex:'hip', f:1.5, reps:8, t:()=>`Hip thrust: 8 reps con ${kgOf(1.5)} kg`, tip:'Has construido un glúteo fuerte. Eres una Super Booty.'},
+];
+const BOOTY_BLOCK = {comp:[['sl_bridge',2,12],['band_walk',2,15]], main:[['hip',3,10],['bulgarian',3,10],['sl_bridge',2,12]]};
+function bootyMet(st){ const k=ex(st.ex).kind;
+  return S.workouts.some(w=>w.entries.some(e=>e.exId===st.ex&&e.sets.some(s=>s.done&&num(s.r)>=st.reps&&(!st.f||k!=='weight'||num(s.w)>=kgOf(st.f))))); }
+function checkBooty(){ if(!hasGoal('booty')) return []; S.booty=S.booty||{}; const got=[];
+  for(const st of BOOTY_STEPS){ if(S.booty[st.id]) continue; if(bootyMet(st)){ S.booty[st.id]=Date.now(); addXP(150); got.push(st); } } return got; }
+function bootyCard(){ const next=BOOTY_STEPS.find(r=>!(S.booty||{})[r.id]);
+  return `<p class="muted" style="margin-bottom:6px">Marcas calculadas con ${S.profile.bw?`tu peso (${bw()} kg)`:'60 kg de referencia'}. <button class="link" style="font-size:13px" data-a="bwSet">${S.profile.bw?'Cambiar':'Poner mi peso'}</button></p>
+  <div class="road mt">${BOOTY_STEPS.map((r,i)=>{ const done=(S.booty||{})[r.id]; return `<div class="step ${done?'done':next===r?'next':''}" data-a="bootyTap" data-v="${r.id}" style="cursor:pointer"><div class="bub">${done?ic('check','width:18px;height:18px'):i+1}</div><div class="grow"><div class="tt">${r.t()}</div><div class="muted">${done?'✅ '+fmtD(done):r.tip}</div></div></div>`; }).join('')}</div>`; }
+Object.assign(A,{
+  bwSet:()=>modal(`<h2>Tu peso</h2><p class="muted">Solo para calcular tus marcas de fuerza. Es privado y puedes no ponerlo.</p>
+    <form id="bwForm" class="mt2"><input class="field" name="bw" inputmode="decimal" placeholder="ej. 62" value="${esc(S.profile.bw||'')}"><button class="btn mt" type="submit">Guardar</button></form>`),
+  bootyTap:el=>{ const r=BOOTY_STEPS.find(x=>x.id===el.dataset.v), done=(S.booty||{})[r.id];
+    modal(`<div class="big-emo">${r.e}</div><h2 class="center">${r.t()}</h2><p class="muted center">${r.tip}</p>
+      ${done?`<p class="center mt2 name">✅ ${fmtD(done)}</p>`:`<p class="tiny center mt">Se marca solo cuando lo registras entrenando.</p><button class="btn mt2" data-a="bootyMark" data-v="${r.id}">¡Ya lo he conseguido!</button>`}`); },
+  bootyMark:el=>{ S.booty=S.booty||{}; S.booty[el.dataset.v]=Date.now(); addXP(150); save(); closeModal(); render(); confetti(50); toast('+150 XP');
+    postActivity('badge','',{id:'bo_'+el.dataset.v}); },
+});
+document.addEventListener('submit', e=>{ if(e.target.id!=='bwForm') return; e.preventDefault();
+  const v=num(new FormData(e.target).get('bw')); if(v&&(v<30||v>250)){ toast('Revisa el número'); return; }
+  S.profile.bw=v||null; save(); closeModal(); render(); toast('Guardado'); });
 
 /* ---------- arranque ---------- */
 function boot(){

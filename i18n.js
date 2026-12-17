@@ -3139,6 +3139,126 @@ window.I18N = {
 "Ver pasos ▾": [
 "See steps ▾",
 "Se stegene ▾"
+],
+"Glúteos más fuertes, con marcas medibles": [
+"Stronger glutes, with measurable milestones",
+"Sterkere sete, med målbare milepæler"
+],
+"Puente de glúteo a una pierna": [
+"Single-leg glute bridge",
+"Ettbens seteløft"
+],
+"Sentadilla búlgara": [
+"Bulgarian split squat",
+"Bulgarsk utfallsknebøy"
+],
+"Paseo lateral con banda": [
+"Banded lateral walk",
+"Sidegange med strikk"
+],
+"Puente a una pierna: 10 por pierna": [
+"Single-leg bridge: 10 per leg",
+"Ettbens seteløft: 10 per bein"
+],
+"Puente a una pierna: 20 por pierna": [
+"Single-leg bridge: 20 per leg",
+"Ettbens seteløft: 20 per bein"
+],
+"Sentadilla búlgara: 10 por pierna": [
+"Bulgarian split squat: 10 per leg",
+"Bulgarsk utfallsknebøy: 10 per bein"
+],
+"Empuja con el talón y aprieta el glúteo arriba un segundo.": [
+"Push through your heel and squeeze your glutes at the top for a second.",
+"Press gjennom hælen og knip setet i ett sekund på toppen."
+],
+"Barbilla al pecho, costillas abajo y bloquea arriba apretando glúteos.": [
+"Chin tucked, ribs down, and lock out at the top by squeezing your glutes.",
+"Haken inn, ribbeina ned, og lås ut på toppen ved å knipe setet."
+],
+"Pie de atrás en un banco, torso un poco inclinado para cargar más el glúteo.": [
+"Back foot on a bench, torso slightly forward to load your glutes more.",
+"Bakre fot på en benk, overkroppen litt fremover for å belaste setet mer."
+],
+"Cadera atrás, espalda neutra y la barra pegada a las piernas.": [
+"Hips back, neutral spine and the bar close to your legs.",
+"Hoftene bakover, nøytral rygg og stangen tett inntil beina."
+],
+"Sube el peso poco a poco: la app te avisa cuando toca.": [
+"Add weight little by little: the app tells you when it's time.",
+"Øk vekten litt etter litt: appen sier fra når det er på tide."
+],
+"Lento y controlado. Si quema, vas bien.": [
+"Slow and controlled. If it burns, you're doing it right.",
+"Sakte og kontrollert. Svir det, gjør du det riktig."
+],
+"Técnica primero: si la espalda se redondea, baja el peso.": [
+"Technique first: if your back rounds, lower the weight.",
+"Teknikk først: krummer ryggen seg, senk vekten."
+],
+"Has construido un glúteo fuerte. Eres una Super Booty.": [
+"You've built strong glutes. You're a Super Booty.",
+"Du har bygget et sterkt sete. Du er en Super Booty."
+],
+"Poner mi peso": [
+"Add my weight",
+"Legg inn vekten min"
+],
+"Tu peso": [
+"Your weight",
+"Vekten din"
+],
+"Solo para calcular tus marcas de fuerza. Es privado y puedes no ponerlo.": [
+"Only used to calculate your strength milestones. It's private and optional.",
+"Brukes bare til å regne ut styrkemilepælene dine. Det er privat og valgfritt."
+],
+"Se marca solo cuando lo registras entrenando.": [
+"It's ticked automatically when you log it in a workout.",
+"Krysses av automatisk når du registrerer det i en økt."
+],
+"Revisa el número": [
+"Check the number",
+"Sjekk tallet"
+],
+"Músculo": [
+"Muscle",
+"Muskel"
+],
+"Más series a la semana, más músculo": [
+"More sets per week, more muscle",
+"Flere sett i uken, mer muskel"
+],
+"Las mujeres ganan músculo igual que los hombres": [
+"Women build muscle just like men",
+"Kvinner bygger muskler like godt som menn"
+],
+"Un metaanálisis de 15 estudios encontró una relación dosis-respuesta: cuantas más series semanales por grupo muscular, más crece el músculo (los datos llegaban hasta unas 10 series semanales).": [
+"A meta-analysis of 15 studies found a dose-response relationship: the more weekly sets per muscle group, the more the muscle grows (the data went up to about 10 weekly sets).",
+"En metaanalyse av 15 studier fant en dose-respons-sammenheng: jo flere ukentlige sett per muskelgruppe, desto mer vokser muskelen (dataene gikk opp til rundt 10 sett i uken)."
+],
+"Por eso el objetivo Super Booty añade series de glúteo a tus entrenos y te avisa cuando toca subir peso.": [
+"That's why the Super Booty goal adds glute sets to your workouts and tells you when to add weight.",
+"Derfor legger Super Booty-målet til setesett i øktene dine og sier fra når du bør øke vekten."
+],
+"Con el mismo entrenamiento, mujeres y hombres ganaron músculo y fuerza en las piernas en proporciones parecidas. En fuerza relativa del tren superior, las mujeres mejoraron incluso más.": [
+"With the same training, women and men gained muscle and lower-body strength in similar proportions. In relative upper-body strength, women improved even more.",
+"Med samme trening økte kvinner og menn muskelmasse og beinstyrke i lignende grad. I relativ overkroppsstyrke forbedret kvinnene seg enda mer."
+],
+"Entrena con cargas de verdad: tu cuerpo responde igual de bien.": [
+"Train with real weights: your body responds just as well.",
+"Tren med ordentlige vekter: kroppen din responderer like godt."
+],
+"Schoenfeld, Ogborn y Krieger (2016). Journal of Sports Sciences.": [
+"Schoenfeld, Ogborn and Krieger (2016). Journal of Sports Sciences.",
+"Schoenfeld, Ogborn og Krieger (2016). Journal of Sports Sciences."
+],
+"Roberts, Nuckols y Krieger (2020). Journal of Strength and Conditioning Research.": [
+"Roberts, Nuckols and Krieger (2020). Journal of Strength and Conditioning Research.",
+"Roberts, Nuckols og Krieger (2020). Journal of Strength and Conditioning Research."
+],
+"🍑 BLOQUE BOOTY": [
+"🍑 BOOTY BLOCK",
+"🍑 BOOTY-BLOKK"
 ]
 };
 
@@ -3220,4 +3340,8 @@ window.I18N_RULES = [
   [/^⚠️ No se pudo subir: (.*)$/, ['⚠️ Couldn\'t upload: $1','⚠️ Kunne ikke laste opp: $1']],
   [/^Detalle: (.*)$/, ['Details: $1','Detaljer: $1']],
   [/^(.+) · (\d+) días?$/, [(a,n)=>`${_t(a)} · ${n} ${_pl(n,'day','days')}`,(a,n)=>`${_t(a)} · ${n} ${_pl(n,'dag','dager')}`]],
+  [/^Hip thrust: (\d+) reps con ([\d.]+) kg( \(tu peso\))?$/, [(r,k,y)=>`Hip thrust: ${r} reps with ${k} kg${y?' (your bodyweight)':''}`,(r,k,y)=>`Hip thrust: ${r} reps med ${k} kg${y?' (kroppsvekten din)':''}`]],
+  [/^Peso muerto rumano: (\d+) reps con ([\d.]+) kg$/, ['Romanian deadlift: $1 reps with $2 kg','Rumensk markløft: $1 reps med $2 kg']],
+  [/^Marcas calculadas con tu peso \(([\d.]+) kg\)\.$/, ['Milestones calculated from your weight ($1 kg).','Milepæler regnet ut fra vekten din ($1 kg).']],
+  [/^Marcas calculadas con 60 kg de referencia\.$/, ['Milestones calculated using 60 kg as a reference.','Milepæler regnet ut med 60 kg som referanse.']],
 ];

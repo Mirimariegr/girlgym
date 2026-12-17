@@ -37,7 +37,7 @@ las compras integradas y Apple Salud llevan más tiempo).
 - [x] 👑 Pull-up (adaptar el camino actual)
 - [x] 🤸‍♀️ Handstand (pino): 9 pasos medibles, bloque de hombros/core, consejos de seguridad
 - [x] 🧘‍♀️ Apertura de piernas (splits): mediciones en cm, gráfica, 7 pasos, bloque de movilidad + fuerza
-- [ ] 🍑 Super Booty
+- [x] 🍑 Super Booty: 8 marcas medibles (hip thrust ×0,5/×1/×1,5 de tu peso, búlgara, peso muerto rumano, puente a una pierna), bloque de glúteo y 2 estudios de hipertrofia
 - [x] 💪 GymGirl: 10 misiones de confianza, plan de máquinas para principiantes, misión del día en Hoy
 - [ ] Estudios de cada objetivo en la sección Ciencia
 
