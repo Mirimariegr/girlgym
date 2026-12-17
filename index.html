@@ -312,6 +312,12 @@ const DEFAULT_EX = [
   {id:'leg_curl',  name:'Curl femoral en máquina',       emoji:'🦵', kind:'weight'},
   {id:'abductor',  name:'Abductora en máquina',          emoji:'🍑', kind:'weight'},
   {id:'bike',      name:'Bici estática (calentamiento)', emoji:'🚲', kind:'time'},
+  {id:'wrist',     name:'Calentamiento de muñecas',      emoji:'🤲', kind:'time'},
+  {id:'pike_pu',   name:'Flexiones en pica',             emoji:'🤸‍♀️', kind:'reps'},
+  {id:'pike_hold', name:'Pica con pies en banco',        emoji:'🤸‍♀️', kind:'time'},
+  {id:'wall_walk', name:'Caminata por la pared',         emoji:'🧱', kind:'reps'},
+  {id:'hs_chest',  name:'Pino de cara a la pared',       emoji:'🤸‍♀️', kind:'time'},
+  {id:'hs_free',   name:'Pino libre',                    emoji:'🤸‍♀️', kind:'time'},
 ];
 
 const TEMPLATES = [
@@ -631,7 +637,7 @@ function curChallenge(){ const k=weekKey(Date.now()); return S.challenges[k]; }
 function challengeOptions(){ const k=weekKey(Date.now()); let h=0; for(const c of k) h=(h*31+c.charCodeAt(0))>>>0; const pool=[...CHALLENGES]; const out=[]; while(out.length<3){ h=(h*1103515245+12345)>>>0; out.push(pool.splice(h%pool.length,1)[0]); } return out; }
 function challengeProgress(c){ const def=CHALLENGES.find(x=>x.id===c.id); return {def, val:Math.min(def.goal, def.m(thisWeekW()))}; }
 function checkChallenge(){ const c=curChallenge(); if(!c||c.done) return null; const p=challengeProgress(c); if(p.val>=p.def.goal){ c.done=Date.now(); addXP(120); return p.def; } return null; }
-function sweep(silent){ const gg=(typeof checkGG==='function')?checkGG():[]; gg.forEach(x=>setTimeout(()=>{ toast(`${x.e} ¡Misión cumplida! +100 XP`); confetti(40); },300)); const r=checkRoad(), c=checkChallenge(), b=checkBadges(); save(); r.forEach(x=>postActivity('road','',{id:x.id})); b.forEach(x=>postActivity('badge','',{id:x.id})); if(!silent){ const msgs=[...r.map(x=>x.e+' Camino: '+x.t), ...(c?['🎯 ¡Reto conseguido! '+c.t]:[]), ...b.map(x=>x.e+' Insignia: '+x.t)]; msgs.forEach((m,i)=>setTimeout(()=>toast(m),i*1400)); if(msgs.length) confetti(); } return {r,c,b}; }
+function sweep(silent){ const hsg=(typeof checkHS==='function')?checkHS():[]; hsg.forEach(x=>setTimeout(()=>{ toast(`${x.e} Handstand: ${x.t}`); confetti(40); },500)); const gg=(typeof checkGG==='function')?checkGG():[]; gg.forEach(x=>setTimeout(()=>{ toast(`${x.e} ¡Misión cumplida! +100 XP`); confetti(40); },300)); const r=checkRoad(), c=checkChallenge(), b=checkBadges(); save(); r.forEach(x=>postActivity('road','',{id:x.id})); b.forEach(x=>postActivity('badge','',{id:x.id})); if(!silent){ const msgs=[...r.map(x=>x.e+' Camino: '+x.t), ...(c?['🎯 ¡Reto conseguido! '+c.t]:[]), ...b.map(x=>x.e+' Insignia: '+x.t)]; msgs.forEach((m,i)=>setTimeout(()=>toast(m),i*1400)); if(msgs.length) confetti(); } return {r,c,b}; }
 
 /* =========================================================
    VISTAS
@@ -823,7 +829,7 @@ function postHtml(p){
   const extra=`${p.text&&p.kind!=='answer'?`<div class="mt" style="font-size:16px;white-space:pre-wrap" data-notr>${esc(p.text)}</div>`:''}${img?`<img src="${img}" alt="Foto de ${esc(w.name)}" loading="lazy" style="width:100%;border-radius:18px;margin-top:10px;display:block">`:''}`;
   if(p.kind==='workout') body=`<b>${esc(w.name)}</b>${fb(w)} ${w.me?'has':'ha'} ${d.run?'corrido':'entrenado'}${extra}<div class="row mt" style="gap:6px;flex-wrap:wrap"><span class="pill pk">${esc(d.title||'Entreno')}</span>${d.min?`<span class="pill">${d.min} min</span>`:''}${d.km?`<span class="pill">${String(d.km).replace('.',',')} km</span>`:''}${d.sets?`<span class="pill">${d.sets} series</span>`:''}${d.prs?`<span class="pill mn">🏆 ${d.prs} récord${d.prs>1?'s':''}</span>`:''}</div>`;
   else if(p.kind==='post') body=`<b>${esc(w.name)}</b>${fb(w)}${extra}`;
-  else if(p.kind==='badge'){ const gs=String(d.id||'').startsWith('gg_')&&GG_STEPS.find(x=>'gg_'+x.id===d.id), b=gs?{e:gs.e,t:gs.t}:(BADGES.find(x=>x.id===d.id)||{e:'🏅',t:'una insignia'}); body=`${b.e} <b>${esc(w.name)}</b>${fb(w)} ${w.me?'has':'ha'} conseguido la insignia <b>${b.t}</b>`; }
+  else if(p.kind==='badge'){ const gs=(String(d.id||'').startsWith('gg_')&&GG_STEPS.find(x=>'gg_'+x.id===d.id))||(String(d.id||'').startsWith('hs_')&&HS_STEPS.find(x=>'hs_'+x.id===d.id)), b=gs?{e:gs.e,t:gs.t}:(BADGES.find(x=>x.id===d.id)||{e:'🏅',t:'una insignia'}); body=`${b.e} <b>${esc(w.name)}</b>${fb(w)} ${w.me?'has':'ha'} conseguido la insignia <b>${b.t}</b>`; }
   else if(p.kind==='road'){ const r=ROAD.find(x=>x.id===d.id)||{e:'',t:'un paso'}; body= d.id==='r8'?`👑 <b>¡${esc(w.name.toUpperCase())} ${w.me?'HAS':'HA'} HECHO SU PRIMERA DOMINADA!</b>`:`${r.e} <b>${esc(w.name)}</b>${fb(w)} ${w.me?'avanzas':'avanza'} hacia la dominada: <b>${r.t}</b>`; }
   else if(p.kind==='answer') body=`<div class="tiny">${w.me?'TU RESPUESTA':esc(w.name.toUpperCase())+' RESPONDIÓ'} · ${esc(QUESTIONS[d.q]||'')}</div><div class="mt" style="font-size:16px" data-notr>${esc(p.text||'')}</div>`;
   const rs=(ui.soc.reactions||[]).filter(r=>r.post_id===p.id), mine=rs.find(r=>r.user_id===USER.id), reps=(ui.soc.replies||[]).filter(r=>r.post_id===p.id), open=ui.openPost===p.id;
@@ -1328,7 +1334,7 @@ function viewWorkout(){
     <button class="btn ghost mt" data-a="finish">Terminar aquí</button></div></div>`:''}
   <div class="wrap">
   ${A.entries.map((en,ei)=>{ const e=ex(en.exId), k=e.kind, t2=k!=='weight';
-    return `<div class="card"><div class="row"><div class="emo">${exIcon(e)}</div><div class="grow"><div class="name">${esc(e.name)}</div>${en.blk?`<div class="tiny" style="color:var(--accent-d)">🧘‍♀️ BLOQUE APERTURA</div>`:''}<div class="tiny">Objetivo: ${en.sets.length} × ${en.target}${k==='time'?' s':' reps'}</div></div><button class="x" data-a="exVideo" data-id="${e.id}" aria-label="Ver vídeo de cómo se hace" style="margin-right:6px">${ic('video')}</button><button class="x" data-a="coachHelp" data-e="${ei}" aria-label="Ayuda con este ejercicio" style="margin-right:6px">${ic('chat')}</button><button class="x" data-a="woDelEx" data-e="${ei}" aria-label="Quitar ejercicio">${ic('x')}</button></div>
+    return `<div class="card"><div class="row"><div class="emo">${exIcon(e)}</div><div class="grow"><div class="name">${esc(e.name)}</div>${en.blk?`<div class="tiny" style="color:var(--accent-d)">${en.blk==='handstand'?'🤸‍♀️ BLOQUE HANDSTAND':'🧘‍♀️ BLOQUE APERTURA'}</div>`:''}<div class="tiny">Objetivo: ${en.sets.length} × ${en.target}${k==='time'?' s':' reps'}</div></div><button class="x" data-a="exVideo" data-id="${e.id}" aria-label="Ver vídeo de cómo se hace" style="margin-right:6px">${ic('video')}</button><button class="x" data-a="coachHelp" data-e="${ei}" aria-label="Ayuda con este ejercicio" style="margin-right:6px">${ic('chat')}</button><button class="x" data-a="woDelEx" data-e="${ei}" aria-label="Quitar ejercicio">${ic('x')}</button></div>
       ${en.hint?`<div class="hint ${en.up?'up':''}">${en.hint}</div>`:''}
       <div class="colh ${t2?'t2':''}"><span>#</span>${k==='weight'?'<span>kg</span><span>reps</span>':k==='time'?'<span>segundos</span>':'<span>reps</span>'}<span>✓</span></div>
       ${en.sets.map((s,si)=>`<div class="set ${t2?'t2':''} ${s.done?'done':''}"><div class="n">${si+1}</div>
@@ -2116,7 +2122,7 @@ const GOALS = {
   gymgirl:  {n:'GymGirl', e:'💪', d:'Empezar en el gym sin vergüenza'},
   pullup:   {n:'Pull-up', e:'👑', d:'Tu primera dominada, paso a paso'},
   splits:   {n:'Apertura de piernas', e:'🧘‍♀️', d:'Bajar centímetros hasta llegar al suelo'},
-  handstand:{n:'Handstand', e:'🤸‍♀️', d:'Aguantar el pino', soon:true},
+  handstand:{n:'Handstand', e:'🤸‍♀️', d:'Aguantar el pino, paso a paso'},
   booty:    {n:'Super Booty', e:'🍑', d:'Glúteos más fuertes', soon:true},
 };
 const SPLIT_STEPS = [50,40,30,20,10,5,0];   // cm del suelo (lateral o frontal)
@@ -2130,14 +2136,17 @@ function goalProgress(g){
   if(g==='pullup'){ const n=ROAD.filter(r=>S.road[r.id]).length; return {n, of:ROAD.length, next:ROAD.find(r=>!S.road[r.id])}; }
   if(g==='splits'){ const b=splitBest().any; const n=b==null?0:SPLIT_STEPS.filter(v=>b<=v).length; return {n, of:SPLIT_STEPS.length, best:b}; }
   if(g==='gymgirl'){ const n=GG_STEPS.filter(x=>(S.gg||{})[x.id]).length; return {n, of:GG_STEPS.length}; }
+  if(g==='handstand'){ const n=HS_STEPS.filter(x=>(S.hs||{})[x.id]).length; return {n, of:HS_STEPS.length}; }
   return {n:0, of:1};
 }
 function checkSplitSteps(){ const b=splitBest().any; if(b==null) return []; S.splitDone=S.splitDone||{}; const got=[];
   for(const v of SPLIT_STEPS) if(b<=v && !S.splitDone[v]){ S.splitDone[v]=Date.now(); addXP(150); got.push(v); } return got; }
 const splitStepName = v => v===0 ? '¡Apertura completa: al suelo!' : `A ${v} cm del suelo`;
 function splitBlockEntries(){
-  const g=goals(); const blk=g.main==='splits'?SPLIT_BLOCK.main:g.comp==='splits'?SPLIT_BLOCK.comp:null; if(!blk) return [];
-  return blk.map(([id,s,r])=>({...makeEntry(id,s,r,false), blk:'splits'}));
+  const g=goals(), out=[];
+  const add=(name,B)=>{ const blk=g.main===name?B.main:g.comp===name?B.comp:null; if(blk) blk.forEach(([id,s,r])=>out.push({...makeEntry(id,s,r,false), blk:name})); };
+  const B={splits:SPLIT_BLOCK, handstand:(typeof HS_BLOCK!=='undefined')?HS_BLOCK:null}; [g.main,g.comp].forEach(n=>{ if(n&&B[n]) add(n,B[n]); });
+  return out;
 }
 function goalChip(){ const g=goals(), G=GOALS[g.main], p=goalProgress(g.main);
   return `<button class="pill" style="background:rgba(255,255,255,.14);color:#fff;margin-top:10px;margin-right:6px" data-a="tab" data-v="logros">${G.e} ${G.n} · ${p.n}/${p.of}</button>`; }
@@ -2161,7 +2170,10 @@ function goalCard(g, role){
       ${due&&last?'<p class="tiny center mt">Toca medir: una vez por semana es perfecto.</p>':''}
       <div class="road mt2">${SPLIT_STEPS.map((v,i)=>{ const done=p.best!=null&&p.best<=v; return `<div class="step ${done?'done':v===nextV?'next':''}"><div class="bub">${done?ic('check','width:18px;height:18px'):i+1}</div><div class="grow"><div class="tt">${splitStepName(v)}</div>${done&&S.splitDone&&S.splitDone[v]?`<div class="muted">✅ ${fmtD(S.splitDone[v])}</div>`:''}</div></div>`; }).join('')}</div>
       <p class="tiny mt">Tensión sí, dolor no. Se trabaja con un bloque de estiramientos y fuerza al final de tus entrenos.</p>`; }
+  if(g==='handstand') body=hsCard();
   if(g==='gymgirl') body=`<p class="muted" style="margin-bottom:6px">Misiones de confianza, de una en una. Sin prisa y sin comparaciones.</p>${ggCard()}`;
+  if(role==='comp'&&!ui.compOpen) body=`${g==='splits'?`<button class="btn ghost mt" data-a="measure">${ic('chart')} Medir hoy</button>`:''}<button class="link mt" style="display:block" data-a="compToggle">Ver pasos ▾</button>`;
+  else if(role==='comp') body+=`<button class="link mt" style="display:block" data-a="compToggle">Ocultar ▴</button>`;
   return `<div class="card"><div class="row between"><div class="tiny">${title}</div><span class="pill pk">${p.n}/${p.of}</span></div>
     <div class="row mt"><span style="font-size:30px">${G.e}</span><div class="grow"><h2 style="margin:0">${G.n}</h2><div class="muted">${G.d}</div></div></div>
     <div class="bar mt"><i style="width:${p.n/p.of*100}%"></i></div>${body}</div>`;
@@ -2194,6 +2206,7 @@ Object.assign(A,{
   gPick:el=>{ const r=el.dataset.r, v=el.dataset.v||null; ui.gsel[r]=v; if(r==='main'&&ui.gsel.comp===v) ui.gsel.comp=null; goalsModal(); },
   gSave:()=>{ const was=goals().main; S.goals={...ui.gsel}; ui.gsel=null; if((was==='gymgirl')!==(S.goals.main==='gymgirl')){ S.planStash=S.planStash||{}; for(const k in S.plan){ const t=S.plan[k].tpl; if(t) S.planStash[t]=S.plan[k]; } S.plan=buildPlan(S.profile.days, Object.fromEntries(Object.entries(S.planStash).map(([t,v])=>['s_'+t,v]))); } save(); closeModal(); render(); toast('🎯 ¡Objetivos guardados!'); },
   measure:()=>measureModal(),
+  compToggle:()=>{ ui.compOpen=!ui.compOpen; render(); },
   onbGoal:el=>{ const r=el.dataset.r, v=el.dataset.v||null; ui.onbData.goals=ui.onbData.goals||{main:'gymgirl',comp:null}; ui.onbData.goals[r]=v; if(r==='main'&&ui.onbData.goals.comp===v) ui.onbData.goals.comp=null; render(); },
 });
 document.addEventListener('submit', e=>{
@@ -2246,6 +2259,34 @@ Object.assign(A,{
     const extra=checkGG(); save(); render(); confetti(60); buzz([60,40,60]);
     toast(`${s.e} ¡Misión cumplida! +100 XP`); if(extra.some(x=>x.id==='g10')) setTimeout(()=>{ confetti(90); toast('👑 ¡Eres una GymGirl!'); },1500);
     postActivity('badge','',{id:'gg_'+s.id}); },
+});
+
+/* ---------- Handstand (pino) ---------- */
+const HS_STEPS = [
+  {id:'h1', e:'🌱', t:'Plancha 45 segundos',               ex:'plank',    v:45, tip:'Cuerpo recto de la cabeza a los talones. La base de todo.'},
+  {id:'h2', e:'🌙', t:'Hollow hold 30 segundos',           ex:'hollow',   v:30, tip:'Lumbar pegada al suelo. Es la forma del cuerpo en el pino.'},
+  {id:'h3', e:'💪', t:'8 flexiones en pica',               ex:'pike_pu',  v:8,  tip:'Cadera arriba, como una V invertida, y baja la cabeza hacia el suelo.'},
+  {id:'h4', e:'🧱', t:'Pica con pies en banco 30 s',       ex:'pike_hold',v:30, tip:'Manos en el suelo, pies en un banco y cadera encima de los hombros.'},
+  {id:'h5', e:'🦋', t:'3 caminatas por la pared',          ex:'wall_walk',v:3,  tip:'Sube andando con los pies por la pared y baja controlando.'},
+  {id:'h6', e:'⭐', t:'Pino de cara a la pared 30 s',      ex:'hs_chest', v:30, tip:'Tripa hacia la pared, brazos estirados, empuja el suelo.'},
+  {id:'h7', e:'💫', t:'Pino libre 5 segundos',             ex:'hs_free',  v:5,  tip:'Antes de despegar de la pared, aprende a salir girando o con una rueda.'},
+  {id:'h8', e:'🔥', t:'Pino libre 10 segundos',            ex:'hs_free',  v:10, tip:'Corrige con los dedos: aprieta para no caerte hacia delante.'},
+  {id:'h9', e:'👑', t:'¡Pino libre 20 segundos!',          ex:'hs_free',  v:20, tip:'Lo has conseguido. Eres una pasada.'},
+];
+const HS_BLOCK = {comp:[['wrist',1,60],['pike_pu',2,6],['hs_chest',2,20],['hollow',2,20]],
+                  main:[['wrist',1,60],['pike_pu',3,6],['pike_hold',2,20],['wall_walk',2,2],['hs_chest',2,20],['hs_free',3,5],['hollow',2,20]]};
+function checkHS(){ if(!hasGoal('handstand')) return []; S.hs=S.hs||{}; const got=[];
+  for(const r of HS_STEPS){ if(S.hs[r.id]) continue; if(bestOf(r.ex)>=r.v){ S.hs[r.id]=Date.now(); addXP(150); got.push(r); } } return got; }
+function hsCard(){ const next=HS_STEPS.find(r=>!(S.hs||{})[r.id]);
+  return `<p class="muted" style="margin-bottom:6px">Se marcan solos cuando lo registras entrenando. También puedes tocarlos.</p>
+  <div class="road mt">${HS_STEPS.map((r,i)=>{ const done=(S.hs||{})[r.id]; return `<div class="step ${done?'done':next===r?'next':''}" data-a="hsTap" data-v="${r.id}" style="cursor:pointer"><div class="bub">${done?ic('check','width:18px;height:18px'):i+1}</div><div class="grow"><div class="tt">${r.t}</div><div class="muted">${done?'✅ '+fmtD(done):r.tip}</div></div></div>`; }).join('')}</div>
+  <div class="hint mt2">Seguridad: calienta las muñecas, entrena con espacio libre alrededor y aprende a salir del pino antes de despegar de la pared.</div>`; }
+Object.assign(A,{
+  hsTap:el=>{ const r=HS_STEPS.find(x=>x.id===el.dataset.v), done=(S.hs||{})[r.id];
+    modal(`<div class="big-emo">${r.e}</div><h2 class="center">${r.t}</h2><p class="muted center">${r.tip}</p>
+      ${done?`<p class="center mt2 name">✅ ${fmtD(done)}</p>`:`<button class="btn mt2" data-a="hsMark" data-v="${r.id}">¡Ya lo he conseguido!</button>`}`); },
+  hsMark:el=>{ S.hs=S.hs||{}; S.hs[el.dataset.v]=Date.now(); addXP(150); save(); closeModal(); render(); confetti(50); toast('+150 XP');
+    postActivity('badge','',{id:'hs_'+el.dataset.v}); },
 });
 
 /* ---------- arranque ---------- */

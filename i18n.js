@@ -3027,6 +3027,118 @@ window.I18N = {
 "Bici estática (calentamiento)": [
 "Stationary bike (warm-up)",
 "Spinningsykkel (oppvarming)"
+],
+"Aguantar el pino, paso a paso": [
+"Hold a handstand, step by step",
+"Hold en håndstående, steg for steg"
+],
+"Plancha 45 segundos": [
+"45-second plank",
+"Planke i 45 sekunder"
+],
+"Cuerpo recto de la cabeza a los talones. La base de todo.": [
+"Body straight from head to heels. The base of everything.",
+"Kroppen rett fra hode til hæler. Grunnlaget for alt."
+],
+"Hollow hold 30 segundos": [
+"30-second hollow hold",
+"Hollow hold i 30 sekunder"
+],
+"Lumbar pegada al suelo. Es la forma del cuerpo en el pino.": [
+"Lower back pressed to the floor. It's your body shape in a handstand.",
+"Korsryggen presset mot gulvet. Det er kroppsformen i håndstående."
+],
+"8 flexiones en pica": [
+"8 pike push-ups",
+"8 pike-armhevinger"
+],
+"Cadera arriba, como una V invertida, y baja la cabeza hacia el suelo.": [
+"Hips up like an upside-down V, and lower your head towards the floor.",
+"Hoftene opp som en opp-ned V, og senk hodet mot gulvet."
+],
+"Pica con pies en banco 30 s": [
+"30 s box pike hold",
+"Pike-hold med føttene på benk i 30 s"
+],
+"Manos en el suelo, pies en un banco y cadera encima de los hombros.": [
+"Hands on the floor, feet on a box and hips above your shoulders.",
+"Hendene i gulvet, føttene på en benk og hoftene over skuldrene."
+],
+"3 caminatas por la pared": [
+"3 wall walks",
+"3 veggklatringer"
+],
+"Sube andando con los pies por la pared y baja controlando.": [
+"Walk your feet up the wall and come down with control.",
+"Gå med føttene opp veggen og kom kontrollert ned."
+],
+"Pino de cara a la pared 30 s": [
+"30 s chest-to-wall handstand",
+"Håndstående med magen mot veggen i 30 s"
+],
+"Tripa hacia la pared, brazos estirados, empuja el suelo.": [
+"Belly to the wall, arms straight, push the floor away.",
+"Magen mot veggen, strake armer, press gulvet bort."
+],
+"Pino libre 5 segundos": [
+"5-second freestanding handstand",
+"Frittstående håndstående i 5 sekunder"
+],
+"Antes de despegar de la pared, aprende a salir girando o con una rueda.": [
+"Before leaving the wall, learn to bail out by twisting or with a cartwheel.",
+"Før du slipper veggen, lær å komme deg ut ved å vri deg eller ta hjulet."
+],
+"Pino libre 10 segundos": [
+"10-second freestanding handstand",
+"Frittstående håndstående i 10 sekunder"
+],
+"Corrige con los dedos: aprieta para no caerte hacia delante.": [
+"Correct with your fingers: press down so you don't fall forwards.",
+"Korriger med fingrene: press ned så du ikke faller fremover."
+],
+"¡Pino libre 20 segundos!": [
+"20-second freestanding handstand!",
+"Frittstående håndstående i 20 sekunder!"
+],
+"Lo has conseguido. Eres una pasada.": [
+"You did it. You're amazing.",
+"Du klarte det. Du er rå."
+],
+"Seguridad: calienta las muñecas, entrena con espacio libre alrededor y aprende a salir del pino antes de despegar de la pared.": [
+"Safety: warm up your wrists, train with clear space around you and learn to bail out before leaving the wall.",
+"Sikkerhet: varm opp håndleddene, tren med god plass rundt deg og lær å komme deg ut før du slipper veggen."
+],
+"🤸‍♀️ BLOQUE HANDSTAND": [
+"🤸‍♀️ HANDSTAND BLOCK",
+"🤸‍♀️ HÅNDSTÅENDE-BLOKK"
+],
+"Calentamiento de muñecas": [
+"Wrist warm-up",
+"Oppvarming av håndledd"
+],
+"Flexiones en pica": [
+"Pike push-ups",
+"Pike-armhevinger"
+],
+"Pica con pies en banco": [
+"Box pike hold",
+"Pike-hold med føttene på benk"
+],
+"Caminata por la pared": [
+"Wall walk",
+"Veggklatring"
+],
+"Pino de cara a la pared": [
+"Chest-to-wall handstand",
+"Håndstående med magen mot veggen"
+],
+"Pino libre": [
+"Freestanding handstand",
+"Frittstående håndstående"
+],
+"Ver pasos ▾": [
+"See steps ▾",
+"Se stegene ▾"
 ]
 };
 
@@ -3034,6 +3146,7 @@ window.I18N = {
 const _t=s=>tr(s);
 const _pl=(n,a,b)=>+n===1?a:b;
 window.I18N_RULES = [
+  [/^(\S+) Handstand: (.+)$/, [(e,x)=>`${e} Handstand: ${_t(x)}`,(e,x)=>`${e} Håndstående: ${_t(x)}`]],
   [/^(\S+) ¡Misión cumplida! \+100 XP$/, ['$1 Mission done! +100 XP','$1 Oppdrag fullført! +100 XP']],
   [/^A (\d+) cm del suelo$/, ['$1 cm from the floor','$1 cm fra gulvet']],
   [/^🎉 ¡Nuevo paso! (.+)$/, [(x)=>'🎉 New step! '+_t(x),(x)=>'🎉 Nytt steg! '+_t(x)]],

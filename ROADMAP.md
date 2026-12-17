@@ -35,7 +35,7 @@ las compras integradas y Apple Salud llevan más tiempo).
 ## 2 · Objetivos (retos) con ciencia
 - [x] Sistema de objetivos: 1 principal + 1 complementario (bloque de ~10 min), pasos, progreso visible, XP
 - [x] 👑 Pull-up (adaptar el camino actual)
-- [ ] 🤸‍♀️ Handstand (pino)
+- [x] 🤸‍♀️ Handstand (pino): 9 pasos medibles, bloque de hombros/core, consejos de seguridad
 - [x] 🧘‍♀️ Apertura de piernas (splits): mediciones en cm, gráfica, 7 pasos, bloque de movilidad + fuerza
 - [ ] 🍑 Super Booty
 - [x] 💪 GymGirl: 10 misiones de confianza, plan de máquinas para principiantes, misión del día en Hoy
