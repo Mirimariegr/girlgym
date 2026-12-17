@@ -12,6 +12,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script src="config.js"></script>
+<script src="i18n.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -233,6 +234,44 @@ details summary::-webkit-details-marker{display:none}
 <div id="modal"></div>
 <div id="rest"></div>
 
+<script>
+/* ---------- Motor de idiomas ----------
+   Traduce en pantalla cualquier texto en español que esté en el diccionario (i18n.js).
+   No toca lo que escriben las usuarias (elementos con data-notr). */
+const LANGS={es:'Español', en:'English', no:'Norsk'};
+const LANG_IDX={en:0, no:1};
+function detectLang(){ try{ const s=localStorage.getItem('gg-lang'); if(s&&LANGS[s]) return s; }catch(e){}
+  const n=(navigator.language||'es').toLowerCase(); return /^(nb|nn|no)/.test(n)?'no':/^es/.test(n)?'es':'en'; }
+let LANG=detectLang();
+const LOC=()=>({es:'es-ES', en:'en-GB', no:'nb-NO'})[LANG];
+function tr(s){
+  if(LANG==='es'||s==null) return s; const str=String(s), k=str.trim(); if(!k) return str;
+  const e=window.I18N[k]; if(e&&e[LANG_IDX[LANG]]) return str.replace(k, e[LANG_IDX[LANG]]);
+  for(const [re,out] of window.I18N_RULES){ const m=k.match(re); if(m){ const o=out[LANG_IDX[LANG]]; if(o==null) break; const v=typeof o==='function'?o(...m.slice(1)):k.replace(re,o); return str.replace(k,v); } }
+  { const m=k.match(/^([^\p{L}\d¡¿"«(]+)\s(.+)$/u); if(m){ const t=tr(m[2]); if(t!==m[2]) return str.replace(k, m[1]+' '+t); } }
+  if(k.includes(' · ')){ const parts=k.split(' · '), t=parts.map(p=>tr(p)); if(t.some((x,i)=>x!==parts[i])) return str.replace(k,t.join(' · ')); }
+  if(window.__i18nMiss) window.__i18nMiss.add(k);
+  return str;
+}
+const TR_ATTRS=['placeholder','aria-label','title','alt'];
+function trNode(root){
+  if(LANG==='es'||!root) return;
+  if(root.nodeType===3){ if(!root.parentElement||root.parentElement.closest('[data-notr],script,style,textarea')) return; const v=tr(root.nodeValue); if(v!==root.nodeValue) root.nodeValue=v; return; }
+  if(root.nodeType!==1||root.closest('[data-notr],script,style')) return;
+  const w=document.createTreeWalker(root, NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT, {acceptNode:n=>n.nodeType===1&&(n.hasAttribute('data-notr')||/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.tagName))?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  let n=root;
+  do{ if(n.nodeType===3){ const v=tr(n.nodeValue); if(v!==n.nodeValue) n.nodeValue=v; }
+      else for(const a of TR_ATTRS){ if(n.hasAttribute&&n.hasAttribute(a)){ const v=tr(n.getAttribute(a)); if(v!==n.getAttribute(a)) n.setAttribute(a,v); } }
+  } while((n=w.nextNode()));
+}
+const _confirm=window.confirm.bind(window), _prompt=window.prompt.bind(window);
+window.confirm=m=>_confirm(tr(m)); window.prompt=(m,d)=>_prompt(tr(m),d);
+new MutationObserver(ms=>{ if(LANG==='es') return; for(const m of ms){ if(m.type==='characterData') trNode(m.target); else m.addedNodes.forEach(trNode); } })
+  .observe(document.documentElement,{subtree:true,childList:true,characterData:true});
+document.documentElement.lang=LANG==='no'?'nb':LANG;
+function langPicker(){ return `<div class="seg" role="group" aria-label="Idioma">${Object.entries(LANGS).map(([k,v])=>`<button class="${LANG===k?'on':''}" data-a="setLang" data-v="${k}" data-notr>${v}</button>`).join('')}</div>`; }
+function setLang(l){ LANG=l; try{ localStorage.setItem('gg-lang',l); }catch(e){} document.documentElement.lang=l==='no'?'nb':l; if(typeof render==='function'){ render(); trNode(document.body); } }
+</script>
 <script>
 /* =========================================================
    GirlGym 💖 — entrena, consigue tu primera dominada y brilla
@@ -523,7 +562,7 @@ const ex = id => S.exercises.find(e=>e.id===id) || {id, name:'(borrado)', emoji:
 const num = v => { const n = parseFloat(String(v).replace(',','.')); return isNaN(n)?0:n; };
 const fmtT = ms => { const s=Math.max(0,Math.floor(ms/1000)); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60; return (h?h+':':'')+String(m).padStart(h?2:1,'0')+':'+String(x).padStart(2,'0'); };
 const fmtMin = ms => { const m=Math.round(ms/60000); return m<60? m+' min' : Math.floor(m/60)+' h '+(m%60)+' min'; };
-const fmtD = t => new Date(t).toLocaleDateString('es-ES',{day:'numeric',month:'short'});
+const fmtD = t => new Date(t).toLocaleDateString(LOC(),{day:'numeric',month:'short'});
 const dur = w => Math.max(0, w.end - w.start - (w.pausedMs||0));   // tiempo real entrenando (sin pausas)
 const activeMs = A => Date.now() - A.start - (A.pausedMs||0) - (A.pausedAt ? Date.now()-A.pausedAt : 0);
 const dayKey = t => { const d=new Date(t); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
@@ -538,7 +577,7 @@ function cycleInfo(t=Date.now()){
   const ph = day<=c.plen?'menstrual' : day<ov-1?'folicular' : day<=ov+1?'ovulatoria' : day<=len?'lutea' : 'tarde';
   return {day, len, ph, next:len-day+1};
 }
-const fmtH = t => new Date(t).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
+const fmtH = t => new Date(t).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'});
 const unit = k => k==='weight'?'kg':k==='time'?'s':'reps';
 function weekStart(d){ d=new Date(d); d.setHours(0,0,0,0); d.setDate(d.getDate()-((d.getDay()+6)%7)); return d.getTime(); }
 const weekKey = d => new Date(weekStart(d)).toISOString().slice(0,10);
@@ -632,7 +671,7 @@ function mdLite(t){
 function coachContext(){
   const d=new Date().getDay(), pl=S.plan[d], next=ROAD.find(r=>!S.road[r.id]), inf=cycleInfo(), last=S.workouts[S.workouts.length-1];
   const item=it=>{ const e=ex(it.exId); return `${e.name} (${it.sets}×${it.reps}${e.kind==='time'?' s':''})`; };
-  const L=[`Nombre: ${S.profile.name}`, `Días de entreno: ${DAYS.filter(x=>S.profile.days.includes(x)).map(x=>DN[x]).join(', ')}`,
+  const L=[`Idioma de la usuaria: ${({es:'español',en:'inglés',no:'noruego (bokmål)'})[LANG]}`, `Nombre: ${S.profile.name}`, `Días de entreno: ${DAYS.filter(x=>S.profile.days.includes(x)).map(x=>DN[x]).join(', ')}`,
     pl&&pl.items.length?`Entreno de hoy (${pl.title}): ${pl.items.map(item).join('; ')}`:'Hoy no tiene entreno planificado',
     `Ejercicios en su biblioteca: ${S.exercises.slice(0,40).map(e=>e.name).join(', ')}`,
     `Camino a la dominada: ${ROAD.filter(r=>S.road[r.id]).length}/${ROAD.length} pasos. ${next?'Siguiente paso: '+next.t:'¡Ya hace dominadas!'}`,
@@ -647,7 +686,7 @@ async function loadAiStatus(){ if(!SB||!USER) return; try{ const r=await SB.rpc(
 function aiMeter(){
   const a=ui.aiStatus; if(!a) return '';
   const pct=Math.min(100, Math.round(Number(a.used_usd)/Math.max(Number(a.limit_usd),0.0001)*100)), left=100-pct;
-  const now=new Date(), reset=new Date(now.getFullYear(), now.getMonth()+1, 1).toLocaleDateString('es-ES',{day:'numeric',month:'long'});
+  const now=new Date(), reset=new Date(now.getFullYear(), now.getMonth()+1, 1).toLocaleDateString(LOC(),{day:'numeric',month:'long'});
   const days=a.plan==='trial'?Math.max(0,Math.ceil((Date.parse(a.trial_ends_at)-Date.now())/864e5)):null;
   return `<div class="card" style="padding:14px"><div class="row between"><div class="tiny">ENERGÍA DEL COACH ESTE MES</div><span class="pill ${a.plan==='premium'?'mn':'pk'}">${esc(a.plan_name)}${days!==null?` · ${days} día${days===1?'':'s'}`:''}</span></div>
     <div class="bar mt"><i style="width:${left}%;${left<15?'background:#E7A3B6':''}"></i></div>
@@ -660,7 +699,7 @@ function viewCoach(){
     ${!ready?`<div class="card soft center"><span class="big-emo">🔌</span><h3>El coach necesita la nube</h3><p class="muted">Cuando conectes tu cuenta (Supabase) y la clave de la IA, podrás preguntarme dudas, cómo sustituir ejercicios o qué hacer si algo no te sale.</p></div>`:''}
     <div class="chat">
       <div class="msg a">¡Hola${S.profile?', '+esc(S.profile.name):''}! Soy <b>Glow</b> 💖 Pregúntame cómo se hace un ejercicio, por cuál cambiarlo si la máquina está ocupada o qué hacer si algo no te sale todavía.</div>
-      ${msgs.map(m=>`<div class="msg ${m.role==='user'?'u':'a'}">${m.role==='user'?esc(m.content):mdLite(m.content)}</div>`).join('')}
+      ${msgs.map(m=>`<div class="msg ${m.role==='user'?'u':'a'}" data-notr>${m.role==='user'?esc(m.content):mdLite(m.content)}</div>`).join('')}
       ${ui.coachBusy?'<div class="msg a typing"><span>●</span> <span>●</span> <span>●</span></div>':''}
       ${!msgs.length&&ready?`<div class="row" style="flex-wrap:wrap;gap:8px">${COACH_QUICK.map(q=>`<button class="pill" style="padding:9px 12px;font-size:13px;text-align:left" data-a="coachAsk" data-v="${esc(q)}">${esc(q)}</button>`).join('')}</div>`:''}
       ${msgs.length?`<button class="link" style="align-self:center;color:var(--ink-3);margin-top:6px" data-a="coachClear">Empezar conversación nueva</button>`:''}
@@ -767,25 +806,25 @@ async function postActivity(kind, text, data){
 function postHtml(p){
   const w=who(p.user_id), d=p.data||{}; let body='';
   const img=d.img&&(ui.soc.imgs||{})[d.img];
-  const extra=`${p.text&&p.kind!=='answer'?`<div class="mt" style="font-size:16px;white-space:pre-wrap">${esc(p.text)}</div>`:''}${img?`<img src="${img}" alt="Foto de ${esc(w.name)}" loading="lazy" style="width:100%;border-radius:18px;margin-top:10px;display:block">`:''}`;
+  const extra=`${p.text&&p.kind!=='answer'?`<div class="mt" style="font-size:16px;white-space:pre-wrap" data-notr>${esc(p.text)}</div>`:''}${img?`<img src="${img}" alt="Foto de ${esc(w.name)}" loading="lazy" style="width:100%;border-radius:18px;margin-top:10px;display:block">`:''}`;
   if(p.kind==='workout') body=`<b>${esc(w.name)}</b>${fb(w)} ${w.me?'has':'ha'} ${d.run?'corrido':'entrenado'}${extra}<div class="row mt" style="gap:6px;flex-wrap:wrap"><span class="pill pk">${esc(d.title||'Entreno')}</span>${d.min?`<span class="pill">${d.min} min</span>`:''}${d.km?`<span class="pill">${String(d.km).replace('.',',')} km</span>`:''}${d.sets?`<span class="pill">${d.sets} series</span>`:''}${d.prs?`<span class="pill mn">🏆 ${d.prs} récord${d.prs>1?'s':''}</span>`:''}</div>`;
   else if(p.kind==='post') body=`<b>${esc(w.name)}</b>${fb(w)}${extra}`;
   else if(p.kind==='badge'){ const b=BADGES.find(x=>x.id===d.id)||{e:'🏅',t:'una insignia'}; body=`${b.e} <b>${esc(w.name)}</b>${fb(w)} ${w.me?'has':'ha'} conseguido la insignia <b>${b.t}</b>`; }
   else if(p.kind==='road'){ const r=ROAD.find(x=>x.id===d.id)||{e:'',t:'un paso'}; body= d.id==='r8'?`👑 <b>¡${esc(w.name.toUpperCase())} ${w.me?'HAS':'HA'} HECHO SU PRIMERA DOMINADA!</b>`:`${r.e} <b>${esc(w.name)}</b>${fb(w)} ${w.me?'avanzas':'avanza'} hacia la dominada: <b>${r.t}</b>`; }
-  else if(p.kind==='answer') body=`<div class="tiny">${w.me?'TU RESPUESTA':esc(w.name.toUpperCase())+' RESPONDIÓ'} · ${esc(QUESTIONS[d.q]||'')}</div><div class="mt" style="font-size:16px">${esc(p.text||'')}</div>`;
+  else if(p.kind==='answer') body=`<div class="tiny">${w.me?'TU RESPUESTA':esc(w.name.toUpperCase())+' RESPONDIÓ'} · ${esc(QUESTIONS[d.q]||'')}</div><div class="mt" style="font-size:16px" data-notr>${esc(p.text||'')}</div>`;
   const rs=(ui.soc.reactions||[]).filter(r=>r.post_id===p.id), mine=rs.find(r=>r.user_id===USER.id), reps=(ui.soc.replies||[]).filter(r=>r.post_id===p.id), open=ui.openPost===p.id;
   return `<div class="card" style="padding:14px">
     <div class="row" style="align-items:flex-start">${w.me?`<button data-a="profile" aria-label="Mi perfil" style="padding:0;position:relative">${avHtml(w,44)}${!w.avatar?'<span style="position:absolute;right:-2px;bottom:-2px;font-size:13px;background:#fff;border-radius:50%;width:20px;height:20px;line-height:20px;box-shadow:0 1px 3px rgba(0,0,0,.15)">📸</span>':''}</button>`:avHtml(w,44)}<div class="grow"><div>${body}</div><div class="tiny mt" style="margin-top:4px">${fmtAgo(p.created_at)}${w.me?` · <button class="link" style="font-size:12px;color:var(--ink-3)" data-a="delPost" data-v="${p.id}">Borrar</button>`:''}</div></div></div>
     <div class="row mt" style="gap:6px">${['💖','🔥','👏'].map(e=>{ const n=rs.filter(r=>r.emoji===e).length; return `<button class="pill ${mine&&mine.emoji===e?'pk':''}" style="padding:6px 10px;font-size:14px${mine&&mine.emoji===e?';outline:2px solid var(--pink)':''}" data-a="react" data-v="${p.id}" data-e="${e}">${e}${n?' '+n:''}</button>`; }).join('')}
       <button class="link" style="margin-left:auto;font-size:13px" data-a="openPost" data-v="${p.id}">💬 ${reps.length?reps.length+' ':''}Responder</button></div>
-    ${reps.length||open?`<div style="margin-top:10px;padding-left:10px;border-left:3px solid var(--line)">${reps.map(r=>{ const x=who(r.user_id); return `<div style="padding:4px 0" class="row"><span style="align-self:flex-start">${avHtml(x,26)}</span><div><b>${esc(x.name)}</b> <span class="tiny">${fmtAgo(r.created_at)}</span><div>${esc(r.text)}</div></div></div>`; }).join('')}
+    ${reps.length||open?`<div style="margin-top:10px;padding-left:10px;border-left:3px solid var(--line)">${reps.map(r=>{ const x=who(r.user_id); return `<div style="padding:4px 0" class="row"><span style="align-self:flex-start">${avHtml(x,26)}</span><div><b>${esc(x.name)}</b> <span class="tiny">${fmtAgo(r.created_at)}</span><div data-notr>${esc(r.text)}</div></div></div>`; }).join('')}
       ${open?`<form class="row mt" data-reply="${p.id}" style="gap:6px"><input class="field" name="t" placeholder="Escribe algo bonito…" maxlength="300" autocomplete="off" style="padding:10px 12px;font-size:15px"><button class="btn sm" type="submit" aria-label="Enviar">${ic('send')}</button></form>`:''}</div>`:''}
   </div>`;
 }
 function cheerBanner(){
   const s=ui.soc; if(!s||!s.loaded) return ''; const c=(s.cheers||[]).find(x=>!x.read_at); if(!c) return '';
   const w=who(c.from_user), more=s.cheers.filter(x=>!x.read_at).length-1;
-  return `<div class="card" style="background:var(--accent-t);border:1px solid var(--accent-t2)"><div class="row">${avHtml(w,48)}<div class="grow"><div class="tiny">💌 ${esc(w.name).toUpperCase()} TE MANDA ÁNIMO</div><div class="name" style="font-size:18px">${esc(c.text)}</div></div></div>
+  return `<div class="card" style="background:var(--accent-t);border:1px solid var(--accent-t2)"><div class="row">${avHtml(w,48)}<div class="grow"><div class="tiny">💌 ${esc(w.name).toUpperCase()} TE MANDA ÁNIMO</div><div class="name" style="font-size:18px" data-notr>${esc(c.text)}</div></div></div>
     <div class="row mt" style="gap:8px"><button class="btn sm" data-a="readCheer" data-v="${c.id}">Gracias</button><button class="btn sm ghost" data-a="cheerTo" data-v="${c.from_user}">Devolver ánimo</button>${more>0?`<span class="tiny">+${more} más</span>`:''}</div></div>`;
 }
 function viewAmigas(){
@@ -810,7 +849,7 @@ function viewAmigas(){
       ${out.map(f=>`<div class="item">${avHtml(who(f.id))}<div class="grow"><div class="name">${esc(f.name)}</div><div class="tiny">⏳ Solicitud enviada</div></div><button class="btn sm ghost" data-a="cancelF" data-v="${f.fid}">Cancelar</button></div>`).join('')}
       ${!acc.length&&!out.length?'<p class="muted mt">Invita a tus amigas: que te busquen por tu @usuario 💖</p>':''}`:''}</div>
     <div class="card" style="background:var(--plum);color:#fff;border-color:var(--plum)"><div class="tiny" style="color:#fff">PREGUNTA DE LA SEMANA</div><h3 style="margin-top:4px;font-size:18px">${curQ()}</h3>
-      ${myAns?`<p class="mt" style="opacity:.95">Tu respuesta: <b>${esc(myAns.text)}</b></p>`:`<form id="answerForm" class="row mt" style="gap:6px"><input class="field" name="t" placeholder="Tu respuesta…" maxlength="300" autocomplete="off"><button class="btn sm white" type="submit" aria-label="Enviar">${ic('send')}</button></form>`}</div>
+      ${myAns?`<p class="mt" style="opacity:.95">Tu respuesta: <b data-notr>${esc(myAns.text)}</b></p>`:`<form id="answerForm" class="row mt" style="gap:6px"><input class="field" name="t" placeholder="Tu respuesta…" maxlength="300" autocomplete="off"><button class="btn sm white" type="submit" aria-label="Enviar">${ic('send')}</button></form>`}</div>
     <div class="row between mt2" style="margin-bottom:10px"><h3 style="margin:0">Feed</h3><button class="link" data-a="socReload">${ic('refresh','width:15px;height:15px')} Actualizar</button></div>
     ${s.posts.length?s.posts.map(postHtml).join(''):'<p class="muted center">Aquí saldrán tus publicaciones y las de tus colleagues</p>'}
   </div>`;
@@ -930,7 +969,7 @@ const GUIDE=[
   {i:'chat', t:'Dudas y bienestar', d:'Pregunta a <b>Glow</b>, la coach, cómo se hace un ejercicio o por cuál cambiarlo. Si quieres, la app puede tener en cuenta tu ciclo para adaptar consejos.'},
 ];
 function guideModal(i=0){
-  ui.guideI=i; const g=GUIDE[i], last=i===GUIDE.length-1;
+  ui.guideI=i; const g0=GUIDE[i], g={...g0, t:tr(g0.t), d:tr(g0.d)}, last=i===GUIDE.length-1;
   modal(`<div class="center" style="padding:6px 4px 0">
     <div class="big-emo" style="color:var(--accent)">${ic(g.i,'width:30px;height:30px')}</div>
     <h2>${g.t}</h2><p class="muted mt" style="font-size:15px;line-height:1.55">${g.d}</p>
@@ -944,11 +983,11 @@ function guideModal(i=0){
 function viewAuth(){
   const a=ui.auth, reg=a.mode==='signup', rec=a.mode==='forgot';
   const intro = rec ? 'Escribe tu email y te mandamos un enlace para crear una contraseña nueva.' : reg ? 'Crea tu cuenta y tus entrenos se guardarán en la nube ☁️' : '¡Hola de nuevo! Entra para seguir entrenando';
-  if(!CLOUD) return `<div class="wrap onb"><span class="big-emo">💖</span><h1 class="center" style="font-size:34px">GirlGym</h1>
+  if(!CLOUD) return `<div class="wrap onb"><div style="max-width:260px;margin:0 auto 18px">${langPicker()}</div><span class="big-emo">💖</span><h1 class="center" style="font-size:34px">GirlGym</h1>
     <div class="hint mt2">⚙️ Las cuentas aún no están activadas: falta conectar la nube (Supabase) en <b>config.js</b>.</div>
     <p class="muted center mt">Mientras tanto puedes usar la app sin cuenta. Tus datos se quedan en este móvil y podrás pasarlos a tu cuenta más adelante.</p>
     <button class="btn mt2" data-a="localMode">Usar sin cuenta</button></div>`;
-  return `<div class="wrap onb"><span class="big-emo">💖</span><h1 class="center" style="font-size:34px">GirlGym</h1>
+  return `<div class="wrap onb"><div style="max-width:260px;margin:0 auto 18px">${langPicker()}</div><span class="big-emo">💖</span><h1 class="center" style="font-size:34px">GirlGym</h1>
     <p class="muted center mt">${intro}</p>
     ${rec?'':`<div class="seg mt2"><button type="button" class="${!reg?'on':''}" data-a="authMode" data-v="login">Entrar</button><button type="button" class="${reg?'on':''}" data-a="authMode" data-v="signup">Crear cuenta</button></div>`}
     <form id="authForm" class="mt2" novalidate>
@@ -1054,7 +1093,7 @@ function viewHoy(){
   if(!c) ch=`<div class="card soft"><div class="row"><div class="emo">${ic('trophy')}</div><div class="grow"><h3 style="margin:0">Elige tu reto de la semana</h3><div class="muted">Tres opciones, tú decides.</div></div></div><button class="btn lila mt" data-a="chooseCh">Ver retos</button></div>`;
   else { const pr=challengeProgress(c); ch=`<div class="card"><div class="row"><div class="emo">${ic('trophy')}</div><div class="grow"><div class="tiny">RETO DE LA SEMANA ${c.done?'· ¡HECHO! ✅':''}</div><div class="name">${pr.def.t}</div></div></div><div class="bar mt"><i style="width:${pr.val/pr.def.goal*100}%"></i></div><div class="tiny mt" style="text-align:right">${Math.round(pr.val)}${pr.def.u||''} / ${pr.def.goal}${pr.def.u||''}</div></div>`; }
 
-  return `<div class="wrap">${header(`${hi}, ${esc(p.name)}!`, new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}))}
+  return `<div class="wrap">${header(`${hi}, ${esc(p.name)}!`, new Date().toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long'}))}
   ${cheerBanner()}
   ${main}
   ${runTodayCard()}
@@ -1101,6 +1140,7 @@ function viewPlan(){
 
 function viewAjustes(){
   return `<div class="wrap">${header('Ajustes')}
+    <div class="card"><h3>Idioma</h3><div class="mt">${langPicker()}</div></div>
     <div class="card"><h3>Mi cuenta</h3>
       ${USER?`<p class="muted">${esc(USER.email)}</p><p class="tiny mt" id="syncLabel">${syncLabel()}</p>${ui.sync==='error'&&ui.syncErr?`<p class="tiny" style="word-break:break-word">Detalle: ${esc(ui.syncErr)}</p>`:''}<div class="row mt" style="flex-wrap:wrap;gap:8px"><button class="btn sm ghost" data-a="changePw">${ic('key')} Cambiar contraseña</button><button class="btn sm ghost" data-a="logout">${ic('logout')} Cerrar sesión</button></div>`
       :`<p class="muted">Usando la app sin cuenta: tus datos solo están en este móvil.</p>${CLOUD?`<button class="btn sm mt" data-a="toAuth">☁️ Crear cuenta o entrar</button>`:''}`}
@@ -1114,7 +1154,7 @@ function viewAjustes(){
       ${!cyc().on?`<p class="muted">Desactivado.</p><button class="btn sm lila mt" data-a="cycleSetup">Activar</button>`
       :cyc().hormonal?`<p class="muted">Con anticonceptivos hormonales: usamos tu check-in de energía.</p><button class="btn sm ghost mt" data-a="cycleSetup">✏️ Cambiar</button>`
       :`<p class="muted">Ciclo medio: <b>${cycleLen()} días</b>${cyc().periods.length<2?' (se ajusta solo al marcar más reglas)':' (calculado con tus reglas)'}</p>
-        <p class="tiny mt">ÚLTIMAS REGLAS</p>${[...cyc().periods].sort().reverse().slice(0,6).map(k=>`<div class="item"><div class="emo">🩸</div><div class="grow name">${new Date(parseDay(k)).toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'})}</div><button class="x" data-a="periodDel" data-v="${k}">✕</button></div>`).join('')||'<p class="muted">Ninguna todavía</p>'}
+        <p class="tiny mt">ÚLTIMAS REGLAS</p>${[...cyc().periods].sort().reverse().slice(0,6).map(k=>`<div class="item"><div class="emo">🩸</div><div class="grow name">${new Date(parseDay(k)).toLocaleDateString(LOC(),{day:'numeric',month:'long',year:'numeric'})}</div><button class="x" data-a="periodDel" data-v="${k}">✕</button></div>`).join('')||'<p class="muted">Ninguna todavía</p>'}
         <div class="row mt" style="gap:8px"><input type="date" class="field" id="perIn" max="${dayKey(Date.now())}" style="flex:1"><button class="btn sm" data-a="periodAdd">＋</button></div>
         <button class="btn sm ghost mt" data-a="cycleSetup">✏️ Ajustes del ciclo</button>`}
     </div>
@@ -1369,6 +1409,7 @@ const A = {
   ciEnergy:el=>{ ui.ci.energy=el.dataset.v; if(el.dataset.v==='low' || ui.ci.sym.length>=2){ ui.ci.step=2; ciRender(); } else A.ciGo({dataset:{v:'normal'}}); },
   ciGo:el=>{ const c=ui.ci; startWorkout(c.day, {...c.o, energy:c.energy||null, symptoms:c.sym, soft:c.o.soft||el.dataset.v==='soft'}); },
   meh:()=>mehModal(),
+  setLang:el=>setLang(el.dataset.v),
   guide:()=>guideModal(0),
   guideGo:el=>guideModal(+el.dataset.v),
   guideEnd:()=>{ S.guideSeen=Date.now(); save(); closeModal(); },
@@ -1499,7 +1540,7 @@ const A = {
   cancelWo:()=>{ if(confirm('¿Cancelar el entreno? No se guardará.')){ S.active=null; ui.holdT=null; stopRest(); save(); render(); } },
   delW:el=>{ if(confirm('¿Borrar este entreno del historial?')){ const w=S.workouts.find(w=>w.id===el.dataset.v); if(w&&w._s) S._del.push(w.id); S.workouts=S.workouts.filter(w=>w.id!==el.dataset.v); save(); render(); } },
   addPhoto:()=>pickPhoto(),
-  photo:async el=>{ const p=(await allPhotos()).find(x=>x.id===el.dataset.v); if(!p) return; modal(`<img src="${p.data}" alt="" style="width:100%;border-radius:18px"><p class="center name mt">${new Date(p.date).toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'})}</p><button class="btn ghost mt" data-a="delPhoto" data-v="${p.id}">🗑️ Borrar foto</button>`); },
+  photo:async el=>{ const p=(await allPhotos()).find(x=>x.id===el.dataset.v); if(!p) return; modal(`<img src="${p.data}" alt="" style="width:100%;border-radius:18px"><p class="center name mt">${new Date(p.date).toLocaleDateString(LOC(),{day:'numeric',month:'long',year:'numeric'})}</p><button class="btn ghost mt" data-a="delPhoto" data-v="${p.id}">🗑️ Borrar foto</button>`); },
   delPhoto:async el=>{ if(!confirm('¿Borrar esta foto?')) return; await delPhoto(el.dataset.v); await refreshPhotoStats(); closeModal(); render(); },
   close:()=>closeModal(),
   ovClose:(el,e)=>{ if(e.target===el) closeModal(); },
@@ -1834,7 +1875,7 @@ function viewRunSession(){
     </div></div>`;
 }
 let runI=null, wakeLock=null, audioCtx=null;
-function say(t){ if(S.runVoice===false) return; try{ const u=new SpeechSynthesisUtterance(t); u.lang='es-ES'; u.rate=1.02; speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){} }
+function say(t){ if(S.runVoice===false) return; try{ const u=new SpeechSynthesisUtterance(t); u.lang=LOC(); u.rate=1.02; speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){} }
 function beep(){ try{ audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)(); const o=audioCtx.createOscillator(), g=audioCtx.createGain(); o.frequency.value=880; g.gain.value=.12; o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime+.18); }catch(e){} }
 async function keepAwake(on){ try{ if(on && 'wakeLock' in navigator){ wakeLock=await navigator.wakeLock.request('screen'); } else if(!on && wakeLock){ await wakeLock.release(); wakeLock=null; } }catch(e){} }
 function runTick(){
