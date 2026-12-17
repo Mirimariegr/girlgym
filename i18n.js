@@ -1892,9 +1892,9 @@ window.I18N = {
 "Your people",
 "Gjengen din"
 ],
-"En <b>Feed</b> compartes tus entrenos con foto, respondes la pregunta de la semana y mandas ánimos. La fundadora de GirlGym ya es tu amiga: ¡salúdala!": [
-"In <b>Feed</b> you share your workouts with photos, answer the question of the week and send cheers. GirlGym's founder is already your friend: say hi!",
-"I <b>Feed</b> deler du øktene dine med bilder, svarer på ukens spørsmål og sender heiarop. GirlGyms grunnlegger er allerede venninnen din: si hei!"
+"En <b>Feed</b> compartes tus entrenos con foto, respondes la pregunta de la semana y mandas ánimos. Si sigues a la fundadora, ¡salúdala!": [
+"In <b>Feed</b> you share your workouts with photos, answer the question of the week and send cheers. If you follow the founder, say hi!",
+"I <b>Feed</b> deler du øktene dine med bilder, svarer på ukens spørsmål og sender heiarop. Hvis du følger grunnleggeren, si hei!"
 ],
 "Dudas y bienestar": [
 "Questions and wellbeing",
@@ -3395,6 +3395,282 @@ window.I18N = {
 "Ver Premium": [
 "See Premium",
 "Se Premium"
+],
+"Tu ciclo y tu energía": [
+"Your cycle and your energy",
+"Syklusen og energien din"
+],
+"Si quieres, GirlGym puede adaptar tus entrenos a tu ciclo y a cómo te sientes. Para eso guardamos datos de salud: fechas de tu regla y fase del ciclo, si usas anticonceptivos hormonales, y tu energía y síntomas (dolor, sueño, estrés).": [
+"If you want, GirlGym can adapt your workouts to your cycle and how you feel. To do that we store health data: your period dates and cycle phase, whether you use hormonal contraception, and your energy and symptoms (pain, sleep, stress).",
+"Hvis du vil, kan GirlGym tilpasse øktene dine til syklusen din og hvordan du føler deg. Da lagrer vi helsedata: datoer for mensen og syklusfase, om du bruker hormonell prevensjon, og energi og symptomer (smerte, søvn, stress)."
+],
+"Solo los ves tú. No se comparten con tus amigas ni se envían al coach Glow.": [
+"Only you can see them. They're not shared with your friends or sent to Glow, the coach.",
+"Bare du ser dem. De deles ikke med venninnene dine og sendes ikke til coachen Glow."
+],
+"Se guardan en servidores de la UE.": [
+"They're stored on servers in the EU.",
+"De lagres på servere i EU."
+],
+"Puedes borrarlos o retirar el permiso cuando quieras en Ajustes → Privacidad.": [
+"You can delete them or withdraw your permission anytime in Settings → Privacy.",
+"Du kan slette dem eller trekke tilbake samtykket når som helst i Innstillinger → Personvern."
+],
+"Doy mi consentimiento explícito para que GirlGym trate mis datos de salud con este fin.": [
+"I give my explicit consent for GirlGym to process my health data for this purpose.",
+"Jeg gir mitt uttrykkelige samtykke til at GirlGym behandler helsedataene mine for dette formålet."
+],
+"Más info": [
+"More info",
+"Mer info"
+],
+"Tus fotos de progreso": [
+"Your progress photos",
+"Fremgangsbildene dine"
+],
+"Las fotos de tu cuerpo te ayudan a ver tu evolución. Son muy personales, así que te pedimos permiso:": [
+"Photos of your body help you see your progress. They're very personal, so we ask for your permission:",
+"Bilder av kroppen din hjelper deg å se fremgangen. De er svært personlige, så vi ber om lov:"
+],
+"Solo las ves tú. No aparecen en el Feed ni se envían a Glow.": [
+"Only you can see them. They don't appear in the Feed and aren't sent to Glow.",
+"Bare du ser dem. De vises ikke i feeden og sendes ikke til Glow."
+],
+"Se guardan cifradas en servidores de la UE, en un espacio privado.": [
+"They're stored encrypted on EU servers, in a private space.",
+"De lagres kryptert på servere i EU, i et privat område."
+],
+"Puedes borrar cada foto, o todas, cuando quieras.": [
+"You can delete any photo, or all of them, whenever you want.",
+"Du kan slette hvert bilde, eller alle, når du vil."
+],
+"Doy mi consentimiento explícito para que GirlGym guarde mis fotos de progreso.": [
+"I give my explicit consent for GirlGym to store my progress photos.",
+"Jeg gir mitt uttrykkelige samtykke til at GirlGym lagrer fremgangsbildene mine."
+],
+"Guardar mis fotos": [
+"Save my photos",
+"Lagre bildene mine"
+],
+"Glow es una inteligencia artificial": [
+"Glow is an artificial intelligence",
+"Glow er kunstig intelligens"
+],
+"Glow no es una persona ni una profesional sanitaria. Te responde un modelo de IA (Claude, de Anthropic) y puede equivocarse. Sus consejos no sustituyen a una médica, fisioterapeuta o entrenadora.": [
+"Glow isn't a person or a healthcare professional. You're answered by an AI model (Claude, by Anthropic) and it can make mistakes. Its advice doesn't replace a doctor, physiotherapist or trainer.",
+"Glow er ikke et menneske eller helsepersonell. Du får svar fra en KI-modell (Claude, fra Anthropic), og den kan ta feil. Rådene erstatter ikke lege, fysioterapeut eller trener."
+],
+"Para responderte, enviamos tus mensajes y un resumen de tu plan y tu progreso a Anthropic, en EE. UU., con garantías contractuales de la UE. Anthropic no los usa para entrenar su IA y los borra en un máximo de 30 días. No enviamos tus datos de salud de la app (ciclo, energía, síntomas ni fotos).": [
+"To answer you, we send your messages and a summary of your plan and progress to Anthropic, in the US, with EU contractual safeguards. Anthropic doesn't use them to train its AI and deletes them within 30 days. We don't send your health data from the app (cycle, energy, symptoms or photos).",
+"For å svare deg sender vi meldingene dine og et sammendrag av planen og fremgangen din til Anthropic i USA, med EUs kontraktsmessige garantier. Anthropic bruker dem ikke til å trene KI-en sin og sletter dem innen 30 dager. Vi sender ikke helsedataene dine fra appen (syklus, energi, symptomer eller bilder)."
+],
+"Lo que escribas en el chat sí le llega: no compartas datos de salud u otra información sensible si no quieres.": [
+"What you write in the chat does reach it: don't share health data or other sensitive information if you don't want to.",
+"Det du skriver i chatten, når frem: ikke del helsedata eller annen sensitiv informasjon hvis du ikke vil."
+],
+"Acepto usar el chat con IA en estas condiciones.": [
+"I agree to use the AI chat on these terms.",
+"Jeg godtar å bruke KI-chatten på disse vilkårene."
+],
+"Empezar a hablar con Glow": [
+"Start talking to Glow",
+"Begynn å snakke med Glow"
+],
+"Antes de seguir": [
+"Before you continue",
+"Før du fortsetter"
+],
+"Hemos preparado los términos y la política de privacidad de GirlGym. Necesitamos que confirmes esto para seguir usando tu cuenta:": [
+"We've prepared GirlGym's terms and privacy policy. Please confirm this to keep using your account:",
+"Vi har laget vilkårene og personvernerklæringen for GirlGym. Bekreft dette for å fortsette å bruke kontoen din:"
+],
+"Tengo 18 años o más.": [
+"I'm 18 or older.",
+"Jeg er 18 år eller eldre."
+],
+"Acepto los": [
+"I accept the",
+"Jeg godtar"
+],
+"Términos y condiciones": [
+"Terms and conditions",
+"Vilkår og betingelser"
+],
+". He leído la": [
+". I've read the",
+". Jeg har lest"
+],
+"Política de privacidad": [
+"Privacy policy",
+"Personvernerklæringen"
+],
+"Quiero recibir por email novedades, retos y ofertas de GirlGym. Puedes darte de baja en cualquier email o en Ajustes.": [
+"I want to receive news, challenges and offers from GirlGym by email. You can unsubscribe in any email or in Settings.",
+"Jeg vil motta nyheter, utfordringer og tilbud fra GirlGym på e-post. Du kan melde deg av i hver e-post eller i Innstillinger."
+],
+"Continuar": [
+"Continue",
+"Fortsett"
+],
+"Marca las dos primeras casillas para seguir": [
+"Tick the first two boxes to continue",
+"Kryss av de to første boksene for å fortsette"
+],
+"Marca la casilla para activarlo": [
+"Tick the box to turn it on",
+"Kryss av boksen for å slå det på"
+],
+"Marca que tienes 18 años o más y que aceptas los términos": [
+"Confirm that you're 18 or older and that you accept the terms",
+"Bekreft at du er 18 år eller eldre og at du godtar vilkårene"
+],
+"Los textos legales se publican antes del lanzamiento 💖": [
+"The legal texts will be published before launch 💖",
+"De juridiske tekstene publiseres før lansering 💖"
+],
+"Privacidad": [
+"Privacy",
+"Personvern"
+],
+"Datos de salud y ciclo": [
+"Health and cycle data",
+"Helse- og syklusdata"
+],
+"Adapta tus entrenos a tu ciclo y energía. Solo los ves tú.": [
+"Adapts your workouts to your cycle and energy. Only you can see them.",
+"Tilpasser øktene til syklusen og energien din. Bare du ser dem."
+],
+"Tus fotos \"antes y después\", solo para ti.": [
+"Your \"before and after\" photos, just for you.",
+"\"Før og etter\"-bildene dine, bare for deg."
+],
+"Chat con Glow": [
+"Chat with Glow",
+"Chat med Glow"
+],
+"Tus mensajes se envían a Anthropic (EE. UU.) para responderte.": [
+"Your messages are sent to Anthropic (US) to answer you.",
+"Meldingene dine sendes til Anthropic (USA) for å svare deg."
+],
+"Emails de novedades y ofertas": [
+"News and offers emails",
+"E-post med nyheter og tilbud"
+],
+"Retos, novedades y descuentos.": [
+"Challenges, news and discounts.",
+"Utfordringer, nyheter og rabatter."
+],
+"Seguir a la fundadora": [
+"Follow the founder",
+"Følg grunnleggeren"
+],
+"Sois amigas en el Feed.": [
+"You're friends in the Feed.",
+"Dere er venninner i feeden."
+],
+"Compartir mis entrenos y logros en el Feed": [
+"Share my workouts and achievements in the Feed",
+"Del øktene og prestasjonene mine i feeden"
+],
+"Tus amigas verán tus entrenos y logros.": [
+"Your friends will see your workouts and achievements.",
+"Venninnene dine ser øktene og prestasjonene dine."
+],
+"Descargar mis datos": [
+"Download my data",
+"Last ned dataene mine"
+],
+"Borrar mi cuenta": [
+"Delete my account",
+"Slett kontoen min"
+],
+"Borraremos tus datos de ciclo, anticonceptivos, energía y síntomas. Tus entrenos se quedan. ¿Seguro?": [
+"We'll delete your cycle, contraception, energy and symptom data. Your workouts stay. Are you sure?",
+"Vi sletter data om syklus, prevensjon, energi og symptomer. Øktene dine blir værende. Er du sikker?"
+],
+"Borraremos todas tus fotos de progreso. No se pueden recuperar. ¿Seguro?": [
+"We'll delete all your progress photos. They can't be recovered. Are you sure?",
+"Vi sletter alle fremgangsbildene dine. De kan ikke gjenopprettes. Er du sikker?"
+],
+"Borraremos tu conversación con Glow y no podrás usar el chat hasta que lo vuelvas a activar.": [
+"We'll delete your conversation with Glow and you won't be able to use the chat until you turn it back on.",
+"Vi sletter samtalen din med Glow, og du kan ikke bruke chatten før du slår den på igjen."
+],
+"Dejarás de ver sus publicaciones y ella las tuyas.": [
+"You'll stop seeing her posts and she'll stop seeing yours.",
+"Du slutter å se innleggene hennes, og hun slutter å se dine."
+],
+"🔒 Datos de salud borrados": [
+"🔒 Health data deleted",
+"🔒 Helsedata slettet"
+],
+"🔒 Fotos borradas": [
+"🔒 Photos deleted",
+"🔒 Bilder slettet"
+],
+"💖 Ahora sigues a la fundadora": [
+"💖 You now follow the founder",
+"💖 Nå følger du grunnleggeren"
+],
+"⏳ Preparando tus datos…": [
+"⏳ Preparing your data…",
+"⏳ Gjør klar dataene dine…"
+],
+"💾 Tus datos se han descargado": [
+"💾 Your data has been downloaded",
+"💾 Dataene dine er lastet ned"
+],
+"Se borrarán tu cuenta y todos tus datos en un máximo de 30 días. Si tienes una suscripción en Apple o Google, cancélala también allí. Esta acción no se puede deshacer.": [
+"Your account and all your data will be deleted within 30 days. If you have a subscription with Apple or Google, cancel it there too. This can't be undone.",
+"Kontoen din og alle dataene dine slettes innen 30 dager. Har du et abonnement hos Apple eller Google, må du avslutte det der også. Dette kan ikke angres."
+],
+"Se borrarán todos tus datos de este móvil. Esta acción no se puede deshacer.": [
+"All your data on this phone will be deleted. This can't be undone.",
+"Alle dataene dine på denne mobilen slettes. Dette kan ikke angres."
+],
+"Si quieres, antes puedes descargar tus datos.": [
+"If you want, you can download your data first.",
+"Hvis du vil, kan du laste ned dataene dine først."
+],
+"Cancelar": [
+"Cancel",
+"Avbryt"
+],
+"Borrando…": [
+"Deleting…",
+"Sletter…"
+],
+"⚠️ No se pudo borrar. Inténtalo de nuevo o escríbenos.": [
+"⚠️ Couldn't delete. Try again or write to us.",
+"⚠️ Kunne ikke slette. Prøv igjen eller skriv til oss."
+],
+"Tu cuenta y tus datos se han borrado. Gracias por haber entrenado con nosotras 💖": [
+"Your account and data have been deleted. Thank you for training with us 💖",
+"Kontoen og dataene dine er slettet. Takk for at du trente med oss 💖"
+],
+"Tu ciclo necesita tu permiso": [
+"Your cycle needs your permission",
+"Syklusen din trenger samtykket ditt"
+],
+"Ahora pedimos permiso aparte para los datos de salud. Sin él, no usamos tu ciclo.": [
+"We now ask for separate permission for health data. Without it, we don't use your cycle.",
+"Nå ber vi om eget samtykke for helsedata. Uten det bruker vi ikke syklusen din."
+],
+"Ver y decidir": [
+"See and decide",
+"Se og bestem"
+],
+"Borrar mis datos de ciclo": [
+"Delete my cycle data",
+"Slett syklusdataene mine"
+],
+"Glow es una IA y puede equivocarse. No es consejo médico.": [
+"Glow is an AI and can make mistakes. It isn't medical advice.",
+"Glow er en KI og kan ta feil. Det er ikke medisinske råd."
+],
+"Si sigues a la fundadora, ¡salúdala!": [
+"If you follow the founder, say hi!",
+"Hvis du følger grunnleggeren, si hei!"
 ]
 };
 

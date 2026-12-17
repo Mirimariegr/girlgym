@@ -13,9 +13,8 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <script src="config.js"></script>
 <script src="i18n.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="vendor/supabase.js"></script>
+<link href="vendor/fonts.css" rel="stylesheet">
 <style>
 /* ===== GirlGym · design tokens ===== */
 :root{
@@ -50,6 +49,7 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 .chip-xp{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-weight:700;font-size:12px;color:var(--ink-2);white-space:nowrap}
 
 /* cards */
+.sw{flex:none;width:50px;height:30px;border-radius:99px;background:var(--line-2);position:relative;transition:background .2s;padding:0;border:0;cursor:pointer}.sw::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s}.sw.on{background:var(--accent)}.sw.on::after{transform:translateX(20px)}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:12px;box-shadow:var(--shadow)}
 .card.hero{background:var(--plum);border-color:var(--plum);color:#fff;box-shadow:0 8px 24px rgba(61,42,58,.18)}
 .card.soft{background:var(--surface-2);box-shadow:none;border:1px solid var(--line)}
@@ -469,6 +469,7 @@ const ICONS={
   eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
   key:'<circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.3-9.3M17 6l3 3"/>',
   mail:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
+  download:'<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>',
 };
 const ic=(n,st='')=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"${st?` style="${st}"`:''}>${ICONS[n]||''}</svg>`;
 const PULL_EX=['hang','scap','aus','neg','band','pull','lat'];
@@ -480,7 +481,7 @@ let USER = null;   // usuaria de Supabase
 const ui = {tab:'hoy', chartEx:null, holdT:null, restEnd:0, onb:0, onbData:{name:'',days:[1,3,5],lvl:0}, booting:true, sync:'ok', auth:{mode:'login',email:'',name:'',busy:false,err:'',msg:''}};
 let photosThisWeek = 0;
 
-function fresh(){ return {v:1, profile:null, exercises:JSON.parse(JSON.stringify(DEFAULT_EX)), plan:{}, workouts:[], xp:0, badges:{}, road:{}, challenges:{}, active:null, restSec:90, _t:0, _del:[], cycle:{on:false,asked:false,hormonal:false,len:28,plen:5,periods:[]}, videos:[], rest:{}, social:{share:true, sent:0}}; }
+function fresh(){ return {v:1, profile:null, exercises:JSON.parse(JSON.stringify(DEFAULT_EX)), plan:{}, workouts:[], xp:0, badges:{}, road:{}, challenges:{}, active:null, restSec:90, _t:0, _del:[], cycle:{on:false,asked:false,hormonal:false,len:28,plen:5,periods:[]}, videos:[], rest:{}, social:{share:false, sent:0}, privacyV:1}; }
 const storeKey = () => USER ? KEY+':'+USER.id : KEY+':local';
 function load(){ try{ const s = JSON.parse(localStorage.getItem(storeKey())); if(s && s.v) return Object.assign(fresh(), s); }catch(e){} return fresh(); }
 function legacy(){ for(const k of [KEY, KEY+':local']){ try{ const s=JSON.parse(localStorage.getItem(k)); if(s && s.profile) return {k,s}; }catch(e){} } return null; }
@@ -546,7 +547,8 @@ async function onLogin(user){
   await refreshPhotoStats(); if(S.profile) sweep(true);
   loadSocial();
   render();
-  await loadAiStatus(); if(S.profile){ if(/[?&]pago=ok/.test(location.search)) afterPayReturn(); else checkTrialEnd(); }
+  syncSignupConsents(user);
+  await loadAiStatus(); if(S.profile&&!termsGate()){ if(/[?&]pago=ok/.test(location.search)) afterPayReturn(); else checkTrialEnd(); }
 }
 function onLogout(){
   stopHold(); stopRest(); clearTimeout(pushT);
@@ -554,7 +556,7 @@ function onLogout(){
   ui.auth = {mode:'login', email:ui.auth.email, name:'', busy:false, err:'', msg:''};
   closeModal(); render();
 }
-function migratePlan(){ if(!S||!S.profile) return;
+function migratePlan(){ if(!S||!S.profile) return; privacyMigrate();
   DEFAULT_EX.forEach(d=>{ if(!S.exercises.some(e=>e.id===d.id)) S.exercises.push({...d}); });
   const clean=pl=>{ if(!pl||!pl.title) return; const t=pl.title.replace(/\s*[\p{Extended_Pictographic}\uFE0F\u200D]+$/u,''); const tp=tplById(pl.tpl)||TEMPLATES.find(x=>x.title===t); if(tp&&t===tp.title) pl.title=t; };
   Object.values(S.plan||{}).forEach(clean); Object.values(S.planStash||{}).forEach(clean);
@@ -595,7 +597,7 @@ const startDay = t => { const d=new Date(t); d.setHours(0,0,0,0); return d.getTi
 function cyc(){ if(!S.cycle) S.cycle={on:false,asked:false,hormonal:false,len:28,plen:5,periods:[]}; return S.cycle; }
 function cycleLen(){ const c=cyc(), ps=[...c.periods].sort(), g=[]; for(let i=1;i<ps.length;i++){ const d=Math.round((parseDay(ps[i])-parseDay(ps[i-1]))/864e5); if(d>=18&&d<=60) g.push(d); } const r=g.slice(-6); return r.length? Math.round(r.reduce((a,b)=>a+b,0)/r.length) : c.len; }
 function cycleInfo(t=Date.now()){
-  const c=cyc(); if(!c.on || c.hormonal || !c.periods.length) return null;
+  const c=cyc(); if(!c.on || c.hormonal || !c.periods.length || !hasC('salud')) return null;
   const last=[...c.periods].sort().reverse().find(k=>parseDay(k)<=startDay(t)); if(!last) return null;
   const day=Math.round((startDay(t)-parseDay(last))/864e5)+1, len=cycleLen(), ov=len-14;
   const ph = day<=c.plen?'menstrual' : day<ov-1?'folicular' : day<=ov+1?'ovulatoria' : day<=len?'lutea' : 'tarde';
@@ -716,6 +718,7 @@ function aiMeter(){
 }
 function viewCoach(){
   const msgs=S.chat||[], ready=!!(SB&&USER);
+  if(ready&&!hasC('ia')) return `<div class="wrap" style="padding-bottom:110px">${header('Coach','Pregúntame lo que quieras de tus ejercicios')}${aiConsentHtml()}</div>`;
   return `<div class="wrap" style="padding-bottom:90px">${header('Coach','Pregúntame lo que quieras de tus ejercicios')}
     ${ready?aiMeter():''}
     ${!ready?`<div class="card soft center"><span class="big-emo">🔌</span><h3>El coach necesita la nube</h3><p class="muted">Cuando conectes tu cuenta (Supabase) y la clave de la IA, podrás preguntarme dudas, cómo sustituir ejercicios o qué hacer si algo no te sale.</p></div>`:''}
@@ -727,7 +730,7 @@ function viewCoach(){
       ${msgs.length?`<button class="link" style="align-self:center;color:var(--ink-3);margin-top:6px" data-a="coachClear">Empezar conversación nueva</button>`:''}
       <div id="chatEnd"></div>
     </div>
-    <p class="tiny center mt">Glow es una IA: puede equivocarse. Si algo te duele, para y consulta a un profesional.</p><p class="tiny center">Glow no recibe tus datos de salud (ciclo, energía, síntomas). Comparte solo lo que quieras.</p></div>
+    <p class="tiny center mt">Glow es una IA y puede equivocarse. No es consejo médico.</p><p class="tiny center">Glow no recibe tus datos de salud (ciclo, energía, síntomas). Comparte solo lo que quieras.</p></div>
     ${ready&&!isPremium()?`<div class="card soft center mt"><span class="big-emo">💎</span><h3>Glow es Premium</h3><p class="muted">Tus conversaciones siguen aquí. Hazte Premium para seguir preguntando.</p><button class="btn mt" data-a="paywall">Ver Premium</button></div>`:''}
     ${ready&&isPremium()?`<form class="chatbar" id="coachForm"><input class="field" id="coachIn" placeholder="Escribe tu duda…" autocomplete="off" maxlength="1000" ${ui.coachBusy?'disabled':''}><button class="btn sm" type="submit" ${ui.coachBusy?'disabled':''} aria-label="Enviar">${ic('send')}</button></form>`:''}`;
 }
@@ -793,7 +796,7 @@ async function setupSocialProfile(d){
     else if(d.username){ await SB.from('friend_profiles').update({username:d.username, name:d.name.slice(0,40)}).eq('user_id',uid); }
     if(d.photo){ const blob=await (await fetch(d.photo)).blob(), path=`${uid}/avatar-${Date.now()}.jpg`;
       const up=await SB.storage.from('avatars').upload(path, blob, {contentType:'image/jpeg'}); if(!up.error) await SB.from('friend_profiles').update({avatar_path:path}).eq('user_id',uid); }
-    if(d.followFounder){ try{ await SB.rpc('follow_founder'); }catch(e){} }
+    if(d.followFounder){ try{ await SB.rpc('follow_founder'); setConsent('fundadora',true); }catch(e){} }
   }catch(e){ console.warn('profile setup', e); }
   loadSocial();
 }
@@ -973,6 +976,8 @@ function cycleSetup(){
 }
 function cycleCard(){
   const c=cyc();
+  if(c.on&&!hasC('salud')) return `<div class="card soft"><div class="row"><div class="emo">${ic('moon')}</div><div class="grow"><h3 style="margin:0">Tu ciclo necesita tu permiso</h3><div class="muted">Ahora pedimos permiso aparte para los datos de salud. Sin él, no usamos tu ciclo.</div></div></div>
+    <div class="row mt" style="gap:8px"><button class="btn sm lila" data-a="cycleSetup">Ver y decidir</button><button class="btn sm ghost" data-a="healthDrop">Borrar mis datos de ciclo</button></div></div>`;
   if(!c.on){ if(c.asked) return ''; return `<div class="card soft"><div class="row"><div class="emo">${ic('moon')}</div><div class="grow"><h3 style="margin:0">¿Tenemos en cuenta tu ciclo?</h3><div class="muted">Consejos según tu fase y modo suave cuando lo necesites.</div></div></div>
     <div class="row mt" style="gap:8px"><button class="btn sm lila" data-a="cycleSetup">Sí, me interesa</button><button class="btn sm ghost" data-a="cycleNo">Ahora no</button></div></div>`; }
   if(c.hormonal) return '';
@@ -990,7 +995,7 @@ const GUIDE=[
   {i:'home', t:'Hoy: una sola cosa', d:'Cada día te decimos qué toca. Pulsa <b>Empezar</b>, marca cada serie y el descanso se pone solo. ¿Te llaman a mitad? Usa la <b>pausa</b>. ¿Hoy no te apetece? También hay plan para eso.'},
   {i:'calendar', t:'Tu plan, a tu medida', d:'Elige qué días entrenas y repartimos la semana por ti. Puedes cambiar ejercicios, series y repeticiones, y ver un <b>vídeo de cómo se hace</b> cada ejercicio.'},
   {i:'trophy', t:'Retos que se notan', d:'Paso a paso hacia tu primera dominada: cada vez aguantarás más en la barra. Ganas XP, subes de nivel, desbloqueas insignias y ves tu evolución en <b>Yo</b>.'},
-  {i:'users', t:'Tu gente', d:'En <b>Feed</b> compartes tus entrenos con foto, respondes la pregunta de la semana y mandas ánimos. La fundadora de GirlGym ya es tu amiga: ¡salúdala!'},
+  {i:'users', t:'Tu gente', d:'En <b>Feed</b> compartes tus entrenos con foto, respondes la pregunta de la semana y mandas ánimos. Si sigues a la fundadora, ¡salúdala!'},
   {i:'chat', t:'Dudas y bienestar', d:'Pregunta a <b>Glow</b>, la coach, cómo se hace un ejercicio o por cuál cambiarlo. Si quieres, la app puede tener en cuenta tu ciclo para adaptar consejos.'},
 ];
 function guideModal(i=0){
@@ -1019,9 +1024,10 @@ function viewAuth(){
       ${reg?`<input class="field" name="name" placeholder="Tu nombre" autocomplete="given-name" value="${esc(a.name)}">`:''}
       <input class="field ${reg?'mt':''}" name="email" type="email" placeholder="Tu email" autocomplete="email" inputmode="email" autocapitalize="off" value="${esc(a.email)}">
       ${rec?'':`<div class="pw mt"><input class="field" id="pwIn" name="password" type="password" placeholder="${reg?'Crea una contraseña (mín. 8)':'Contraseña'}" autocomplete="${reg?'new-password':'current-password'}"><button type="button" class="eye" data-a="authShow" aria-label="Mostrar u ocultar contraseña">${ic('eye')}</button></div>`}
+      ${reg?`${chk('suAge','Tengo 18 años o más.',a.age)}${chk('suTerms',`Acepto los ${legalLink('terms','Términos y condiciones')}. He leído la ${legalLink('privacy','Política de privacidad')}.`,a.terms)}${chk('suMail','Quiero recibir por email novedades, retos y ofertas de GirlGym. Puedes darte de baja en cualquier email o en Ajustes.',a.mail)}`:''}
       ${a.err?`<div class="hint err mt">${esc(a.err)}</div>`:''}
       ${a.msg?`<div class="hint up mt">${esc(a.msg)}</div>`:''}
-      <button class="btn mt2" type="submit" ${a.busy?'disabled':''}>${a.busy?'Un momento…':rec?'Enviar enlace':reg?'Crear mi cuenta':'Entrar'}</button>
+      <button class="btn mt2" type="submit" ${a.busy||(reg&&!(a.age&&a.terms))?'disabled':''}>${a.busy?'Un momento…':rec?'Enviar enlace':reg?'Crear mi cuenta':'Entrar'}</button>
     </form>
     <p class="center mt2">${rec?`<button class="link" data-a="authMode" data-v="login">← Volver a entrar</button>`:!reg?`<button class="link" data-a="authMode" data-v="forgot">¿Olvidaste tu contraseña?</button>`:''}</p>
     <p class="tiny center mt2">Tus datos y fotos son privados.</p>
@@ -1030,9 +1036,10 @@ function viewAuth(){
 async function submitAuth(form){
   const a=ui.auth, f=new FormData(form), pw=String(f.get('password')||'');
   a.email=String(f.get('email')||'').trim(); if(f.has('name')) a.name=String(f.get('name')||'').trim();
+  if(a.mode==='signup'){ a.age=checked('suAge'); a.terms=checked('suTerms'); a.mail=checked('suMail'); }
   a.err=''; a.msg='';
   if(!/^\S+@\S+\.\S+$/.test(a.email)){ a.err='Revisa el email, parece que falta algo 💌'; return render(); }
-  if(a.mode==='signup'){ if(!a.name){ a.err='¿Cómo te llamas? 💖'; return render(); } if(pw.length<8){ a.err='La contraseña necesita al menos 8 caracteres'; return render(); } }
+  if(a.mode==='signup'){ if(!a.age||!a.terms){ a.err='Marca que tienes 18 años o más y que aceptas los términos'; return render(); } if(!a.name){ a.err='¿Cómo te llamas? 💖'; return render(); } if(pw.length<8){ a.err='La contraseña necesita al menos 8 caracteres'; return render(); } }
   if(a.mode==='login' && !pw){ a.err='Escribe tu contraseña'; return render(); }
   a.busy=true; render();
   try{
@@ -1040,7 +1047,7 @@ async function submitAuth(form){
       const {error}=await SB.auth.signInWithPassword({email:a.email, password:pw}); if(error) throw error;
       a.busy=false;   // onAuthStateChange se encarga de entrar
     } else if(a.mode==='signup'){
-      const {data,error}=await SB.auth.signUp({email:a.email, password:pw, options:{data:{name:a.name}, emailRedirectTo:appUrl()}}); if(error) throw error;
+      const {data,error}=await SB.auth.signUp({email:a.email, password:pw, options:{data:{name:a.name, consents:{edad:true, terminos:true, emails:!!a.mail, v:CV, lang:LANG, at:new Date().toISOString()}}, emailRedirectTo:appUrl()}}); if(error) throw error;
       a.busy=false;
       if(data.user && Array.isArray(data.user.identities) && data.user.identities.length===0) throw new Error('already registered');
       if(!data.session){ a.mode='login'; a.msg='💌 ¡Cuenta creada! Te hemos enviado un email: ábrelo para confirmarla y después entra aquí.'; render(); }
@@ -1244,6 +1251,7 @@ function viewAjustes(){
       :`<p class="muted">Usando la app sin cuenta: tus datos solo están en este móvil.</p>${CLOUD?`<button class="btn sm mt" data-a="toAuth">☁️ Crear cuenta o entrar</button>`:''}`}
     </div>
     ${subCard()}
+    ${privacyCard()}
     <div class="card"><div class="row between"><div><h3 style="margin:0">Guía de GirlGym</h3><div class="tiny">Cómo funciona la app, en 1 minuto</div></div><button class="btn sm ghost" data-a="guide">${ic('help')} Ver</button></div></div>
     <div class="card"><h3>Preferencias</h3>
       <div class="row between mt"><span class="name">Descanso entre series</span><div class="seg" style="width:180px">${[60,90,120].map(s=>`<button class="${S.restSec===s?'on':''}" data-a="restSec" data-v="${s}">${s}s</button>`).join('')}</div></div>
@@ -1261,8 +1269,6 @@ function viewAjustes(){
       <div class="row mt" style="gap:8px"><input class="field" id="vidIn" placeholder="https://youtube.com/..." inputmode="url" autocomplete="off" style="flex:1"><button class="btn sm" data-a="addVid">＋</button></div>
       ${(S.videos||[]).map((v,i)=>`<div class="item"><img src="https://i.ytimg.com/vi/${v.id}/default.jpg" alt="" style="width:64px;height:48px;object-fit:cover;border-radius:10px"><div class="grow name">Vídeo ${i+1}</div><button class="x" data-a="delVid" data-v="${v.id}">✕</button></div>`).join('')}
     </div>
-    <div class="card"><h3>Feed</h3><div class="row between"><div class="grow"><div class="name">Publicar mis logros automáticamente</div><div class="tiny">Insignias y pasos hacia la dominada. Tu ciclo y tus fotos de progreso nunca se comparten 🔒</div></div>
-      <div class="seg" style="width:120px"><button class="${S.social.share?'on':''}" data-a="shareAct" data-v="1">Sí</button><button class="${!S.social.share?'on':''}" data-a="shareAct" data-v="0">No</button></div></div></div>
   </div>`;
 }
 
@@ -1374,7 +1380,7 @@ function startWorkout(day, o={}){
   if(o.mini){ items=(items.length?items:[{exId:'hang',sets:1,reps:20},{exId:'scap',sets:1,reps:8}]).slice(0,2).map(it=>({...it,sets:1})); }
   else if(o.soft){ items=items.map(it=>({...it, sets:Math.max(1,it.sets-1)})); }
   S.active={start:Date.now(), day:+day, title:pl.title+(o.mini?' · 5 min 🌱':o.soft?' · suave 🌸':''), entries:items.map(it=>makeEntry(it.exId,it.sets,it.reps,o.soft||o.mini)),
-    meta:{energy:o.energy||null, symptoms:o.symptoms||[], soft:!!(o.soft||o.mini), mini:!!o.mini, cycleDay:ci?ci.day:null, phase:ci?ci.ph:null}};
+    meta:{energy:hasC('salud')?o.energy||null:null, symptoms:hasC('salud')?o.symptoms||[]:[], soft:!!(o.soft||o.mini), mini:!!o.mini, cycleDay:ci?ci.day:null, phase:ci?ci.ph:null}};
   if(!o.mini) S.active.entries.push(...splitBlockEntries());
   if(o.mini) setTimeout(()=>toast('🌱 Solo 5 minutos. Si luego quieres parar, paras. ¡Trato hecho!'),400);
   save(); closeModal(); render(); scrollTo(0,0); buzz(30);
@@ -1504,7 +1510,7 @@ const A = {
   onbDone:()=>{ const d=ui.onbData; S.profile={name:d.name, days:d.days, since:Date.now(), time:d.time||'18:30'}; S.goals={...(d.goals||{main:'gymgirl',comp:null})}; S.plan=buildPlan(d.days); if(SB&&USER) setupSocialProfile({...d});
     const pre=[[],['r1','r2'],['r1','r2','r3','r4','r5']][d.lvl]; pre.forEach(id=>S.road[id]=Date.now());
     save(); render(); confetti(); toast(`¡Bienvenida, ${d.name}! 💖`); },
-  start:el=>checkin(el.dataset.v),
+  start:el=>hasC('salud')?checkin(el.dataset.v):startWorkout(el.dataset.v),
   ciSym:el=>{ const v=el.dataset.v, a=ui.ci.sym; ui.ci.sym=a.includes(v)?a.filter(x=>x!==v):[...a,v]; ciRender(); },
   ciEnergy:el=>{ ui.ci.energy=el.dataset.v; if(el.dataset.v==='low' || ui.ci.sym.length>=2){ ui.ci.step=2; ciRender(); } else A.ciGo({dataset:{v:'normal'}}); },
   ciGo:el=>{ const c=ui.ci; startWorkout(c.day, {...c.o, energy:c.energy||null, symptoms:c.sym, soft:c.o.soft||el.dataset.v==='soft'}); },
@@ -1584,7 +1590,8 @@ const A = {
     if(v==='rest'){ (S.rest=S.rest||{})[dayKey(Date.now())]=true; addXP(5); save(); closeModal(); render(); toast('💤 Descanso apuntado. ¡Bien hecho por escucharte! +5 XP'); return; }
     if(v==='mini') startWorkout(d, {mini:true, energy:'low'});
     else { ui.ci={day:d, sym:[], step:1, o:{soft:true}, energy:'low'}; startWorkout(d, {soft:true, energy:'low'}); } },
-  cycleSetup:()=>{ ui.cs=null; cycleSetup(); },
+  cycleSetup:()=>{ ui.cs=null; if(!hasC('salud')) return consentHealth(()=>cycleSetup()); cycleSetup(); },
+  healthDrop:()=>{ if(!confirm('Borraremos tus datos de ciclo, anticonceptivos, energía y síntomas. Tus entrenos se quedan. ¿Seguro?')) return; wipeHealth(); render(); },
   cycleNo:()=>{ cyc().asked=true; save(); render(); toast('Vale 💖 Puedes activarlo en Mi plan cuando quieras'); },
   csH:el=>{ ui.cs.hormonal=el.dataset.v==='1'; cycleSetup(); },
   csAdj:el=>{ const f=el.dataset.f, lim=f==='len'?[21,45]:[2,10]; ui.cs[f]=Math.min(lim[1],Math.max(lim[0],ui.cs[f]+ +el.dataset.v)); const l=$('#csLast')?.value; cycleSetup(); if(l&&$('#csLast')) $('#csLast').value=l; },
@@ -1654,7 +1661,7 @@ const A = {
   resume:()=>{ const A=S.active; if(!A.pausedAt) return; A.pausedMs=(A.pausedMs||0)+(Date.now()-A.pausedAt); A.pausedAt=null; save(); render(); buzz(30); toast('💪 ¡Seguimos!'); },
   cancelWo:()=>{ if(confirm('¿Cancelar el entreno? No se guardará.')){ S.active=null; ui.holdT=null; stopRest(); save(); render(); } },
   delW:el=>{ if(confirm('¿Borrar este entreno del historial?')){ const w=S.workouts.find(w=>w.id===el.dataset.v); if(w&&w._s) S._del.push(w.id); S.workouts=S.workouts.filter(w=>w.id!==el.dataset.v); save(); render(); } },
-  addPhoto:()=>{ if(premiumOk('photos')) pickPhoto(); },
+  addPhoto:()=>{ if(!premiumOk('photos')) return; if(!hasC('fotos')) return consentPhotos(()=>pickPhoto()); pickPhoto(); },
   photo:async el=>{ const p=(await allPhotos()).find(x=>x.id===el.dataset.v); if(!p) return; modal(`<img src="${p.data}" alt="" style="width:100%;border-radius:18px"><p class="center name mt">${new Date(p.date).toLocaleDateString(LOC(),{day:'numeric',month:'long',year:'numeric'})}</p><button class="btn ghost mt" data-a="delPhoto" data-v="${p.id}">🗑️ Borrar foto</button>`); },
   delPhoto:async el=>{ if(!confirm('¿Borrar esta foto?')) return; await delPhoto(el.dataset.v); await refreshPhotoStats(); closeModal(); render(); },
   close:()=>closeModal(),
@@ -2388,6 +2395,150 @@ Object.assign(A,{
   payGo:el=>{ const u=payUrl(el.dataset.v); if(u) location.href=u; },
   payPortal:()=>{ const u=PAY.portal; if(u) window.open(`${u}${u.includes('?')?'&':'?'}prefilled_email=${encodeURIComponent(USER.email||'')}`,'_blank','noopener'); },
 });
+
+/* ---------- Privacidad y permisos ---------- */
+// Cada permiso por separado, sin marcar, y se puede retirar en Ajustes → Privacidad.
+// La prueba de cada permiso se guarda en la tabla "consents" (tipo, versión del texto, idioma y fecha).
+const CV='v1';   // cambia a v2 si cambias un texto de forma importante
+const LEGAL=(window.GLOWFIT_CONFIG&&window.GLOWFIT_CONFIG.legal)||{};
+function cons(){ if(!S.consent) S.consent={}; return S.consent; }
+const hasC = k => !!(S&&S.consent&&S.consent[k]);
+async function logConsent(kind, granted){ if(!SB||!USER) return;
+  try{ const r=await SB.from('consents').insert({user_id:USER.id, kind, action:granted?'concedido':'retirado', version:`${kind}-${LANG}-${CV}`, lang:LANG}); if(r.error) throw r.error; }catch(e){ console.warn('consent', e); } }
+function setConsent(kind, on){ cons()[kind]=on?Date.now():null; save(); logConsent(kind, on); }
+function legalLink(kind, label){ const u=LEGAL[kind];
+  return u?`<a class="link" href="${esc(u)}" target="_blank" rel="noopener">${label}</a>`:`<button type="button" class="link" data-a="legalSoon">${label}</button>`; }
+function lockModal(html){ $('#modal').innerHTML=`<div class="ov"><div class="sheet">${html}</div></div>`; }
+const chk = (id, label, on) => `<label class="row mt" style="gap:12px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="${id}" ${on?'checked':''} style="width:22px;height:22px;accent-color:var(--pink);flex:none;margin-top:1px"><span style="font-size:14px">${label}</span></label>`;
+const twoBtns = (yesA, yesT, noA, noT) => `<button class="btn mt2" data-a="${yesA}">${yesT}</button><button class="btn mt" data-a="${noA}">${noT}</button>`;
+const checked = id => !!($('#'+id)||{}).checked;
+
+// Datos de salud (ciclo, energía y síntomas)
+function consentHealth(then){ ui.cThen=then||null;
+  modal(`<span class="big-emo">🌙</span><h2 class="center">Tu ciclo y tu energía</h2>
+    <p class="muted mt">Si quieres, GirlGym puede adaptar tus entrenos a tu ciclo y a cómo te sientes. Para eso guardamos datos de salud: fechas de tu regla y fase del ciclo, si usas anticonceptivos hormonales, y tu energía y síntomas (dolor, sueño, estrés).</p>
+    <ul class="muted mt" style="padding-left:20px;line-height:1.6"><li>Solo los ves tú. No se comparten con tus amigas ni se envían al coach Glow.</li><li>Se guardan en servidores de la UE.</li><li>Puedes borrarlos o retirar el permiso cuando quieras en Ajustes → Privacidad.</li></ul>
+    ${chk('cBox','Doy mi consentimiento explícito para que GirlGym trate mis datos de salud con este fin.')}
+    ${twoBtns('cHealthYes','Activar','cHealthNo','Ahora no')}
+    <p class="center mt">${legalLink('privacy','Más info')}</p>`); }
+// Fotos de progreso
+function consentPhotos(then){ ui.cThen=then||null;
+  modal(`<span class="big-emo">🪞</span><h2 class="center">Tus fotos de progreso</h2>
+    <p class="muted mt">Las fotos de tu cuerpo te ayudan a ver tu evolución. Son muy personales, así que te pedimos permiso:</p>
+    <ul class="muted mt" style="padding-left:20px;line-height:1.6"><li>Solo las ves tú. No aparecen en el Feed ni se envían a Glow.</li><li>Se guardan cifradas en servidores de la UE, en un espacio privado.</li><li>Puedes borrar cada foto, o todas, cuando quieras.</li></ul>
+    ${chk('cBox','Doy mi consentimiento explícito para que GirlGym guarde mis fotos de progreso.')}
+    ${twoBtns('cPhotosYes','Guardar mis fotos','close','Ahora no')}
+    <p class="center mt">${legalLink('privacy','Más info')}</p>`); }
+// Chat con IA
+function aiConsentHtml(){ return `<div class="card"><span class="big-emo">✨</span><h2 class="center">Glow es una inteligencia artificial</h2>
+    <p class="muted mt">Glow no es una persona ni una profesional sanitaria. Te responde un modelo de IA (Claude, de Anthropic) y puede equivocarse. Sus consejos no sustituyen a una médica, fisioterapeuta o entrenadora.</p>
+    <p class="muted mt">Para responderte, enviamos tus mensajes y un resumen de tu plan y tu progreso a Anthropic, en EE. UU., con garantías contractuales de la UE. Anthropic no los usa para entrenar su IA y los borra en un máximo de 30 días. No enviamos tus datos de salud de la app (ciclo, energía, síntomas ni fotos).</p>
+    <p class="muted mt">Lo que escribas en el chat sí le llega: no compartas datos de salud u otra información sensible si no quieres.</p>
+    ${chk('cBox','Acepto usar el chat con IA en estas condiciones.')}
+    ${twoBtns('cAiYes','Empezar a hablar con Glow','cAiNo','Ahora no')}
+    <p class="center mt">${legalLink('privacy','Más info')}</p></div>`; }
+function consentAi(){ modal(aiConsentHtml().replace('<div class="card">','<div>')); }
+
+// Quien ya tenía cuenta antes de los términos: se los pedimos una vez
+function termsGate(){ if(!SB||!USER||!S||!S.profile||hasC('terminos')) return false;
+  lockModal(`<span class="big-emo">📜</span><h2 class="center">Antes de seguir</h2>
+    <p class="muted center">Hemos preparado los términos y la política de privacidad de GirlGym. Necesitamos que confirmes esto para seguir usando tu cuenta:</p>
+    ${chk('cAge','Tengo 18 años o más.')}
+    ${chk('cTerms',`Acepto los ${legalLink('terms','Términos y condiciones')}. He leído la ${legalLink('privacy','Política de privacidad')}.`)}
+    ${chk('cMail','Quiero recibir por email novedades, retos y ofertas de GirlGym. Puedes darte de baja en cualquier email o en Ajustes.')}
+    <button class="btn mt2" data-a="termsOk">Continuar</button>
+    <button class="link" style="display:block;margin:14px auto 0;color:var(--ink-3)" data-a="logout">Cerrar sesión</button>`); return true; }
+// Permisos dados al registrarse (se guardan con la cuenta y aquí se registran)
+function syncSignupConsents(user){ const m=(user.user_metadata||{}).consents; if(!m||!S||hasC('terminos')) return;
+  if(m.edad) setConsent('edad',true); if(m.terminos) setConsent('terminos',true); if(m.emails) setConsent('emails',true); }
+
+// Lo que pasa al retirar cada permiso
+function wipeHealth(){ const c=cyc(); c.on=false; c.asked=true; c.hormonal=false; c.periods=[];
+  S.workouts.forEach(w=>{ if(w.meta&&(w.meta.energy||(w.meta.symptoms||[]).length||w.meta.cycleDay||w.meta.phase)){ w.meta={...w.meta, energy:null, symptoms:[], cycleDay:null, phase:null}; delete w._s; } });
+  if(S.active&&S.active.meta) S.active.meta={...S.active.meta, energy:null, symptoms:[], cycleDay:null, phase:null};
+  setConsent('salud',false); }
+async function wipePhotos(){ const ps=await allPhotos(); for(const p of ps){ try{ await delPhoto(p.id); }catch(e){} } photoCache=null; await refreshPhotoStats(); setConsent('fotos',false); }
+
+function founderFriend(){ const s=ui.soc; if(!s||!s.founder) return null; return (s.friends||[]).find(f=>f.username===s.founder&&f.status==='accepted')||null; }
+function privacyRows(){
+  const sw=(k,on)=>`<button class="sw ${on?'on':''}" role="switch" aria-checked="${on}" aria-label="${k}" data-a="pv" data-v="${k}"></button>`;
+  const row=(k,t,d,on)=>`<div class="row between mt2" style="gap:12px"><div class="grow"><div class="name">${t}</div><div class="tiny">${d}</div></div>${sw(k,on)}</div>`;
+  const fs=ui.soc&&ui.soc.founder&&(!ui.soc.me||ui.soc.me.username!==ui.soc.founder);
+  return [
+    row('salud','Datos de salud y ciclo','Adapta tus entrenos a tu ciclo y energía. Solo los ves tú.',hasC('salud')),
+    row('fotos','Fotos de progreso','Tus fotos "antes y después", solo para ti.',hasC('fotos')),
+    SB&&USER?row('ia','Chat con Glow','Tus mensajes se envían a Anthropic (EE. UU.) para responderte.',hasC('ia')):'',
+    SB&&USER?row('emails','Emails de novedades y ofertas','Retos, novedades y descuentos.',hasC('emails')):'',
+    SB&&USER&&fs?row('fundadora','Seguir a la fundadora','Sois amigas en el Feed.',!!founderFriend()):'',
+    SB&&USER?row('share','Compartir mis entrenos y logros en el Feed','Tus amigas verán tus entrenos y logros.',!!(S.social||{}).share):'',
+  ].join(''); }
+function privacyCard(){ return `<div class="card"><h3>Privacidad</h3>${privacyRows()}
+  <div class="row mt2" style="flex-wrap:wrap;gap:8px"><button class="btn sm ghost" data-a="dataExport">${ic('download')} Descargar mis datos</button><button class="btn sm ghost" data-a="accountDelete" style="color:var(--accent-d)">Borrar mi cuenta</button></div>
+  <p class="tiny mt">${legalLink('privacy','Política de privacidad')} · ${legalLink('terms','Términos y condiciones')}</p></div>`; }
+
+// Descargar todos mis datos (un archivo JSON con todo, fotos incluidas)
+const toDataUrl = async u => { try{ const b=await (await fetch(u)).blob(); return await new Promise(r=>{ const f=new FileReader(); f.onload=()=>r(f.result); f.onerror=()=>r(null); f.readAsDataURL(b); }); }catch(e){ return null; } };
+async function exportAll(){
+  toast('⏳ Preparando tus datos…');
+  const {_del, ...app}=S;
+  const out={exportado:new Date().toISOString(), app:'GirlGym', cuenta:USER?{id:USER.id, email:USER.email}:null, datos_app:app, fotos_progreso:[]};
+  for(const p of await allPhotos()) out.fotos_progreso.push({fecha:new Date(p.date).toISOString(), imagen:p.data&&p.data.startsWith('data:')?p.data:await toDataUrl(p.data)});
+  if(SB&&USER){ const uid=USER.id, q=async(t,f)=>{ try{ const r=await f(SB.from(t).select('*')); return r.data||[]; }catch(e){ return []; } };
+    out.perfil=await q('friend_profiles',x=>x.eq('user_id',uid));
+    out.amistades=await q('friendships',x=>x.or(`requester.eq.${uid},addressee.eq.${uid}`));
+    out.publicaciones=await q('posts',x=>x.eq('user_id',uid));
+    out.respuestas=await q('post_replies',x=>x.eq('user_id',uid));
+    out.reacciones=await q('post_reactions',x=>x.eq('user_id',uid));
+    out.animos=await q('cheers',x=>x.or(`from_user.eq.${uid},to_user.eq.${uid}`));
+    out.plan=await q('user_plans',x=>x.eq('user_id',uid));
+    out.uso_coach=await q('ai_usage',x=>x.eq('user_id',uid));
+    out.consentimientos=await q('consents',x=>x.eq('user_id',uid));
+    const imgs=out.publicaciones.map(p=>(p.data||{}).img).filter(Boolean);
+    if(imgs.length){ try{ const u=await SB.storage.from('feed').createSignedUrls(imgs,600); out.fotos_feed=[]; for(const [i,x] of (u.data||[]).entries()) out.fotos_feed.push({ruta:imgs[i], imagen:x&&x.signedUrl?await toDataUrl(x.signedUrl):null}); }catch(e){} }
+  }
+  const b=new Blob([JSON.stringify(out,null,1)],{type:'application/json'}), a=document.createElement('a');
+  a.href=URL.createObjectURL(b); a.download='girlgym-mis-datos-'+new Date().toISOString().slice(0,10)+'.json'; a.click(); toast('💾 Tus datos se han descargado'); }
+
+async function deleteAccount(){
+  if(SB&&USER){ const r=await SB.functions.invoke('delete-account',{body:{}}); if(r.error){ toast('⚠️ No se pudo borrar. Inténtalo de nuevo o escríbenos.'); return; } }
+  try{ const d=await db(); await new Promise(res=>{ const t=d.transaction('photos','readwrite'); t.objectStore('photos').clear(); t.oncomplete=res; t.onerror=res; }); }catch(e){}
+  try{ Object.keys(localStorage).filter(k=>k.startsWith('glowfit')).forEach(k=>localStorage.removeItem(k)); }catch(e){}
+  closeModal(); toast('Tu cuenta y tus datos se han borrado. Gracias por haber entrenado con nosotras 💖');
+  setTimeout(async()=>{ if(SB&&USER){ try{ await SB.auth.signOut(); }catch(e){} } location.reload(); }, 1800); }
+
+function privacyMigrate(){ if(!S||S.privacyV) return; S.privacyV=1; if(S.social) S.social.share=false; }
+
+Object.assign(A,{
+  legalSoon:()=>toast('Los textos legales se publican antes del lanzamiento 💖'),
+  cHealthYes:()=>{ if(!checked('cBox')){ toast('Marca la casilla para activarlo'); return; } setConsent('salud',true); closeModal(); const t=ui.cThen; ui.cThen=null; if(t) t(); else render(); },
+  cHealthNo:()=>{ cyc().asked=true; save(); closeModal(); render(); },
+  cPhotosYes:()=>{ if(!checked('cBox')){ toast('Marca la casilla para activarlo'); return; } setConsent('fotos',true); closeModal(); const t=ui.cThen; ui.cThen=null; if(t) t(); else render(); },
+  cAiYes:()=>{ if(!checked('cBox')){ toast('Marca la casilla para activarlo'); return; } setConsent('ia',true); closeModal(); render(); },
+  cAiNo:()=>{ closeModal(); if(ui.tab==='coach'){ ui.tab='hoy'; render(); } },
+  termsOk:()=>{ if(!checked('cAge')||!checked('cTerms')){ toast('Marca las dos primeras casillas para seguir'); return; }
+    const mail=checked('cMail'); setConsent('edad',true); setConsent('terminos',true); if(mail) setConsent('emails',true); closeModal(); render(); },
+  pv:async el=>{ const k=el.dataset.v;
+    if(k==='salud'){ if(!hasC(k)) return consentHealth(()=>{ render(); });
+      if(!confirm('Borraremos tus datos de ciclo, anticonceptivos, energía y síntomas. Tus entrenos se quedan. ¿Seguro?')) return; wipeHealth(); render(); toast('🔒 Datos de salud borrados'); }
+    else if(k==='fotos'){ if(!hasC(k)) return consentPhotos(()=>{ render(); });
+      if(!confirm('Borraremos todas tus fotos de progreso. No se pueden recuperar. ¿Seguro?')) return; await wipePhotos(); render(); toast('🔒 Fotos borradas'); }
+    else if(k==='ia'){ if(!hasC(k)) return consentAi();
+      if(!confirm('Borraremos tu conversación con Glow y no podrás usar el chat hasta que lo vuelvas a activar.')) return; S.chat=[]; setConsent('ia',false); render(); }
+    else if(k==='emails'){ setConsent('emails',!hasC('emails')); render(); }
+    else if(k==='fundadora'){ const f=founderFriend();
+      if(!f){ try{ await SB.rpc('follow_founder'); setConsent('fundadora',true); toast('💖 Ahora sigues a la fundadora'); }catch(e){ toast('⚠️ No se pudo'); } await loadSocial(); render(); return; }
+      if(!confirm('Dejarás de ver sus publicaciones y ella las tuyas.')) return;
+      const r=await SB.from('friendships').delete().eq('id',f.fid); if(r.error){ toast('⚠️ No se pudo'); return; } setConsent('fundadora',false); await loadSocial(); render(); }
+    else if(k==='share'){ S.social.share=!S.social.share; save(); render(); toast(S.social.share?'Tus amigas verán tus logros':'🔒 Tu actividad ya no se comparte'); } },
+  dataExport:()=>exportAll(),
+  accountDelete:()=>modal(`<span class="big-emo">🗑️</span><h2 class="center">Borrar mi cuenta</h2>
+    <p class="muted center">${SB&&USER?'Se borrarán tu cuenta y todos tus datos en un máximo de 30 días. Si tienes una suscripción en Apple o Google, cancélala también allí. Esta acción no se puede deshacer.':'Se borrarán todos tus datos de este móvil. Esta acción no se puede deshacer.'}</p>
+    <p class="tiny center mt">Si quieres, antes puedes descargar tus datos.</p>
+    ${twoBtns('accountDeleteGo','Borrar mi cuenta','close','Cancelar')}`),
+  accountDeleteGo:async el=>{ el.disabled=true; el.textContent=tr('Borrando…'); await deleteAccount(); },
+});
+// Activar "Crear mi cuenta" solo con las casillas obligatorias marcadas
+document.addEventListener('change', e=>{ if(!e.target.closest||!e.target.closest('#authForm')) return; const b=$('#authForm button[type=submit]'); if(b&&$('#suAge')) b.disabled=!(checked('suAge')&&checked('suTerms')); });
 
 /* ---------- arranque ---------- */
 function boot(){

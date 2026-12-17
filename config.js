@@ -12,4 +12,9 @@ window.GLOWFIT_CONFIG = {
     yearly:  '',   // enlace del plan anual (19,99 €)
     portal:  '',   // Stripe → Settings → Billing → Customer portal → enlace de acceso
   },
+  // 📜 Enlaces a los textos legales publicados (vacíos = "se publican antes del lanzamiento")
+  legal: {
+    terms:   '',   // Términos y condiciones
+    privacy: '',   // Política de privacidad
+  },
 };

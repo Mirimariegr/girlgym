@@ -46,7 +46,12 @@ las compras integradas y Apple Salud llevan más tiempo).
 - [ ] Revisión por una abogada + valorar seguro de responsabilidad civil
 - [x] Seguir a la fundadora es opcional (casilla al registrarse) · Glow ya no recibe datos de salud (ciclo, energía, síntomas)
 - [ ] Ejecutar `supabase/founder-optional.sql` y volver a desplegar la función `coach`
-- [ ] Pantallas de consentimiento en el registro + borrar mi cuenta y descargar mis datos
+- [x] Pantallas de permiso: registro (18+, términos, emails), ciclo, fotos, Glow; Ajustes → Privacidad con interruptores
+- [x] Borrar mi cuenta (cancela también Stripe) y descargar mis datos (fotos incluidas)
+- [x] Prueba de cada permiso en la tabla `consents` · compartir en el Feed apagado por defecto
+- [x] Fuentes y librería servidas desde la propia app (sin Google Fonts ni jsDelivr)
+- [ ] Tú: ejecutar `supabase/privacy.sql` y desplegar `delete-account`
+- [ ] Tú: aceptar los DPA de Supabase y Anthropic, comprobar que Supabase está en la UE, publicar los textos legales y pegar sus enlaces en `config.js`
 - [ ] Botón "denunciar" + moderación
 
 ## 4 · Base técnica para vender
