@@ -2903,6 +2903,130 @@ window.I18N = {
 "Afonso y col. (2021). Healthcare 9(4):427.": [
 "Afonso et al. (2021). Healthcare 9(4):427.",
 "Afonso mfl. (2021). Healthcare 9(4):427."
+],
+"Prepara tu bolsa": [
+"Pack your bag",
+"Pakk bagen"
+],
+"Agua, toalla, candado, ropa en la que te sientas a gusto y tus auriculares. Déjala junto a la puerta.": [
+"Water, towel, padlock, clothes you feel good in and your headphones. Leave it by the door.",
+"Vann, håndkle, hengelås, klær du trives i og hodetelefonene dine. Sett den ved døra."
+],
+"Entra y da una vuelta": [
+"Walk in and look around",
+"Gå inn og ta en runde"
+],
+"Hoy solo vas a conocer el sitio: dónde están los vestuarios, las máquinas y el agua. Sin entrenar. Misión cumplida al cruzar la puerta.": [
+"Today you're just getting to know the place: where the changing rooms, machines and water are. No training. Mission done once you walk through the door.",
+"I dag skal du bare bli kjent med stedet: hvor garderobene, maskinene og vannet er. Uten å trene. Oppdraget er fullført når du går inn døra."
+],
+"15 minutos de bici o elíptica": [
+"15 minutes on the bike or cross-trainer",
+"15 minutter på sykkel eller crosstrainer"
+],
+"Cardio suave para estar en el gym sin presión. Ponte tu podcast favorito.": [
+"Easy cardio to be at the gym with no pressure. Put on your favourite podcast.",
+"Rolig kondisjon for å være på treningssenteret uten press. Sett på favorittpodkasten din."
+],
+"Tu primer entreno completo": [
+"Your first full workout",
+"Din første hele økt"
+],
+"Haz tu entreno de máquinas siguiendo la app. Cada máquina tiene su vídeo.": [
+"Do your machine workout following the app. Every machine has its video.",
+"Gjør maskinøkten din med appen. Hver maskin har sin video."
+],
+"Pregunta algo a un monitor": [
+"Ask a trainer something",
+"Spør en instruktør om noe"
+],
+"Cómo se ajusta una máquina, por ejemplo. Están para eso, y a todas nos ha pasado.": [
+"How to adjust a machine, for example. That's what they're there for, and we've all been there.",
+"Hvordan en maskin justeres, for eksempel. Det er det de er der for, og vi har alle vært der."
+],
+"Entra en la zona de pesos libres": [
+"Step into the free-weights area",
+"Gå inn i området med frivekter"
+],
+"Coge unas mancuernas y haz un ejercicio allí. Nadie te mira tanto como crees.": [
+"Grab some dumbbells and do one exercise there. Nobody's watching you as much as you think.",
+"Ta noen manualer og gjør én øvelse der. Ingen ser så mye på deg som du tror."
+],
+"Una semana con todas tus citas": [
+"A week with all your appointments",
+"En uke med alle avtalene dine"
+],
+"Cumple todas las citas de una semana. Ahí empieza el hábito.": [
+"Keep all your appointments for one week. That's where the habit begins.",
+"Hold alle avtalene i én uke. Der begynner vanen."
+],
+"Entrena en hora punta": [
+"Train at peak time",
+"Tren når det er travlest"
+],
+"Ve una vez a la hora con más gente. Si puedes con eso, puedes con todo.": [
+"Go once at the busiest time. If you can handle that, you can handle anything.",
+"Dra én gang når det er flest folk. Klarer du det, klarer du alt."
+],
+"Diez veces has elegido ir. Eso ya es tuyo.": [
+"Ten times you've chosen to go. That's yours now.",
+"Ti ganger har du valgt å dra. Det er ditt nå."
+],
+"¡Eres una GymGirl!": [
+"You're a GymGirl!",
+"Du er en GymGirl!"
+],
+"El gym ya es tu sitio. Elige tu próximo objetivo: Pull-up, Handstand o Super Booty.": [
+"The gym is your place now. Choose your next goal: Pull-up, Handstand or Super Booty.",
+"Treningssenteret er ditt sted nå. Velg neste mål: Chin-up, håndstående eller Super Booty."
+],
+"Misiones de confianza, de una en una. Sin prisa y sin comparaciones.": [
+"Confidence missions, one at a time. No rush and no comparisons.",
+"Selvtillitsoppdrag, ett om gangen. Uten hastverk og uten sammenligninger."
+],
+"Se marca sola al registrarlo en la app.": [
+"It's ticked automatically when you log it in the app.",
+"Krysses av automatisk når du registrerer det i appen."
+],
+"¡Hecho!": [
+"Done!",
+"Ferdig!"
+],
+"TU MISIÓN GYMGIRL": [
+"YOUR GYMGIRL MISSION",
+"DITT GYMGIRL-OPPDRAG"
+],
+"👑 ¡Eres una GymGirl!": [
+"👑 You're a GymGirl!",
+"👑 Du er en GymGirl!"
+],
+"Máquinas A": [
+"Machines A",
+"Maskiner A"
+],
+"Máquinas B": [
+"Machines B",
+"Maskiner B"
+],
+"Prensa de piernas": [
+"Leg press",
+"Beinpress"
+],
+"Press de pecho en máquina": [
+"Machine chest press",
+"Brystpress i maskin"
+],
+"Curl femoral en máquina": [
+"Machine leg curl",
+"Lårcurl i maskin"
+],
+"Abductora en máquina": [
+"Hip abduction machine",
+"Abduktormaskin"
+],
+"Bici estática (calentamiento)": [
+"Stationary bike (warm-up)",
+"Spinningsykkel (oppvarming)"
 ]
 };
 
@@ -2910,6 +3034,7 @@ window.I18N = {
 const _t=s=>tr(s);
 const _pl=(n,a,b)=>+n===1?a:b;
 window.I18N_RULES = [
+  [/^(\S+) ¡Misión cumplida! \+100 XP$/, ['$1 Mission done! +100 XP','$1 Oppdrag fullført! +100 XP']],
   [/^A (\d+) cm del suelo$/, ['$1 cm from the floor','$1 cm fra gulvet']],
   [/^🎉 ¡Nuevo paso! (.+)$/, [(x)=>'🎉 New step! '+_t(x),(x)=>'🎉 Nytt steg! '+_t(x)]],
   [/^🎉 ¡([\d.,]+) cm más cerca del suelo!$/, ['🎉 $1 cm closer to the floor!','🎉 $1 cm nærmere gulvet!']],

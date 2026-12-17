@@ -307,6 +307,11 @@ const DEFAULT_EX = [
   {id:'half_split',name:'Media apertura frontal (isquios)', emoji:'🧘‍♀️', kind:'time'},
   {id:'side_split',name:'Apertura lateral asistida',     emoji:'🧘‍♀️', kind:'time'},
   {id:'cossack',   name:'Sentadilla cosaca',             emoji:'🦵', kind:'reps'},
+  {id:'leg_press', name:'Prensa de piernas',             emoji:'🦵', kind:'weight'},
+  {id:'chest_press',name:'Press de pecho en máquina',    emoji:'💪', kind:'weight'},
+  {id:'leg_curl',  name:'Curl femoral en máquina',       emoji:'🦵', kind:'weight'},
+  {id:'abductor',  name:'Abductora en máquina',          emoji:'🍑', kind:'weight'},
+  {id:'bike',      name:'Bici estática (calentamiento)', emoji:'🚲', kind:'time'},
 ];
 
 const TEMPLATES = [
@@ -316,6 +321,8 @@ const TEMPLATES = [
   {id:'upper', title:'Tren superior',      items:[['band',3,5],['dbrow',3,10],['press',3,10],['push',3,8],['curl',3,12],['hang',2,30]]},
   {id:'glute', title:'Glúteo & Core',      items:[['hip',4,10],['rdl',3,10],['lunge',3,10],['plank',3,30],['hollow',3,20]]},
   {id:'tech',  title:'Técnica de dominada', items:[['hang',3,30],['scap',3,10],['neg',3,3],['band',3,5]]},
+  {id:'gga',   title:'Máquinas A', items:[['bike',1,300],['leg_press',3,12],['lat',3,12],['chest_press',3,12],['abductor',2,15],['plank',2,20]]},
+  {id:'ggb',   title:'Máquinas B', items:[['bike',1,300],['leg_curl',3,12],['row',3,12],['hip',3,12],['press',2,12],['hollow',2,20]]},
   {id:'mob',   title:'Activo suave',      items:[['hang',2,20],['aus',2,8],['plank',2,30],['hollow',2,20]]},
 ];
 // Reparto semanal según cuántos días entrenas (en orden de lunes a domingo)
@@ -624,7 +631,7 @@ function curChallenge(){ const k=weekKey(Date.now()); return S.challenges[k]; }
 function challengeOptions(){ const k=weekKey(Date.now()); let h=0; for(const c of k) h=(h*31+c.charCodeAt(0))>>>0; const pool=[...CHALLENGES]; const out=[]; while(out.length<3){ h=(h*1103515245+12345)>>>0; out.push(pool.splice(h%pool.length,1)[0]); } return out; }
 function challengeProgress(c){ const def=CHALLENGES.find(x=>x.id===c.id); return {def, val:Math.min(def.goal, def.m(thisWeekW()))}; }
 function checkChallenge(){ const c=curChallenge(); if(!c||c.done) return null; const p=challengeProgress(c); if(p.val>=p.def.goal){ c.done=Date.now(); addXP(120); return p.def; } return null; }
-function sweep(silent){ const r=checkRoad(), c=checkChallenge(), b=checkBadges(); save(); r.forEach(x=>postActivity('road','',{id:x.id})); b.forEach(x=>postActivity('badge','',{id:x.id})); if(!silent){ const msgs=[...r.map(x=>x.e+' Camino: '+x.t), ...(c?['🎯 ¡Reto conseguido! '+c.t]:[]), ...b.map(x=>x.e+' Insignia: '+x.t)]; msgs.forEach((m,i)=>setTimeout(()=>toast(m),i*1400)); if(msgs.length) confetti(); } return {r,c,b}; }
+function sweep(silent){ const gg=(typeof checkGG==='function')?checkGG():[]; gg.forEach(x=>setTimeout(()=>{ toast(`${x.e} ¡Misión cumplida! +100 XP`); confetti(40); },300)); const r=checkRoad(), c=checkChallenge(), b=checkBadges(); save(); r.forEach(x=>postActivity('road','',{id:x.id})); b.forEach(x=>postActivity('badge','',{id:x.id})); if(!silent){ const msgs=[...r.map(x=>x.e+' Camino: '+x.t), ...(c?['🎯 ¡Reto conseguido! '+c.t]:[]), ...b.map(x=>x.e+' Insignia: '+x.t)]; msgs.forEach((m,i)=>setTimeout(()=>toast(m),i*1400)); if(msgs.length) confetti(); } return {r,c,b}; }
 
 /* =========================================================
    VISTAS
@@ -816,7 +823,7 @@ function postHtml(p){
   const extra=`${p.text&&p.kind!=='answer'?`<div class="mt" style="font-size:16px;white-space:pre-wrap" data-notr>${esc(p.text)}</div>`:''}${img?`<img src="${img}" alt="Foto de ${esc(w.name)}" loading="lazy" style="width:100%;border-radius:18px;margin-top:10px;display:block">`:''}`;
   if(p.kind==='workout') body=`<b>${esc(w.name)}</b>${fb(w)} ${w.me?'has':'ha'} ${d.run?'corrido':'entrenado'}${extra}<div class="row mt" style="gap:6px;flex-wrap:wrap"><span class="pill pk">${esc(d.title||'Entreno')}</span>${d.min?`<span class="pill">${d.min} min</span>`:''}${d.km?`<span class="pill">${String(d.km).replace('.',',')} km</span>`:''}${d.sets?`<span class="pill">${d.sets} series</span>`:''}${d.prs?`<span class="pill mn">🏆 ${d.prs} récord${d.prs>1?'s':''}</span>`:''}</div>`;
   else if(p.kind==='post') body=`<b>${esc(w.name)}</b>${fb(w)}${extra}`;
-  else if(p.kind==='badge'){ const b=BADGES.find(x=>x.id===d.id)||{e:'🏅',t:'una insignia'}; body=`${b.e} <b>${esc(w.name)}</b>${fb(w)} ${w.me?'has':'ha'} conseguido la insignia <b>${b.t}</b>`; }
+  else if(p.kind==='badge'){ const gs=String(d.id||'').startsWith('gg_')&&GG_STEPS.find(x=>'gg_'+x.id===d.id), b=gs?{e:gs.e,t:gs.t}:(BADGES.find(x=>x.id===d.id)||{e:'🏅',t:'una insignia'}); body=`${b.e} <b>${esc(w.name)}</b>${fb(w)} ${w.me?'has':'ha'} conseguido la insignia <b>${b.t}</b>`; }
   else if(p.kind==='road'){ const r=ROAD.find(x=>x.id===d.id)||{e:'',t:'un paso'}; body= d.id==='r8'?`👑 <b>¡${esc(w.name.toUpperCase())} ${w.me?'HAS':'HA'} HECHO SU PRIMERA DOMINADA!</b>`:`${r.e} <b>${esc(w.name)}</b>${fb(w)} ${w.me?'avanzas':'avanza'} hacia la dominada: <b>${r.t}</b>`; }
   else if(p.kind==='answer') body=`<div class="tiny">${w.me?'TU RESPUESTA':esc(w.name.toUpperCase())+' RESPONDIÓ'} · ${esc(QUESTIONS[d.q]||'')}</div><div class="mt" style="font-size:16px" data-notr>${esc(p.text||'')}</div>`;
   const rs=(ui.soc.reactions||[]).filter(r=>r.post_id===p.id), mine=rs.find(r=>r.user_id===USER.id), reps=(ui.soc.replies||[]).filter(r=>r.post_id===p.id), open=ui.openPost===p.id;
@@ -1039,10 +1046,10 @@ function newPasswordModal(){
 }
 
 /* ---------- Onboarding ---------- */
-function onbSteps(){ const g=(ui.onbData.goals||{main:'pullup'}); return ['name', ...(SB&&USER?['profile']:[]), 'days', 'goal', ...((g.main==='pullup'||g.comp==='pullup')?['level']:[])]; }
+function onbSteps(){ const g=(ui.onbData.goals||{main:'gymgirl'}); return ['name', ...(SB&&USER?['profile']:[]), 'days', 'goal', ...((g.main==='pullup'||g.comp==='pullup')?['level']:[])]; }
 function viewOnb(){
   const d=ui.onbData, ids=onbSteps(), cur=ids[ui.onb]||'name';
-  if(cur==='goal'){ ui.onbData.goals=ui.onbData.goals||{main:'pullup',comp:null}; const last=ui.onb===ids.length-1;
+  if(cur==='goal'){ ui.onbData.goals=ui.onbData.goals||{main:'gymgirl',comp:null}; const last=ui.onb===ids.length-1;
     return `<div class="wrap onb"><span class="big-emo">🎯</span><h1 class="center">¿Cuál es tu objetivo?</h1><p class="muted center mt">Elige uno principal y, si quieres, uno complementario.</p>${goalsPickHtml(ui.onbData.goals,'onbGoal')}
       <button class="btn mt2" data-a="${last?'onbDone':'onbNext'}">${last?'Empezar':'Siguiente'}</button><p class="tiny center mt2">${ui.onb+1} / ${ids.length}</p></div>`; }
   if(cur==='profile') return `<div class="wrap onb"><span class="big-emo">🪞</span><h1 class="center">Tu perfil</h1>
@@ -1079,7 +1086,7 @@ function viewOnb(){
 function buildPlan(days, old={}){
   // Reparte los entrenos según el nº de días. Si ya existía un entreno de ese tipo
   // (aunque lo hayas personalizado), se reutiliza tal cual en su nuevo día.
-  const sorted=DAYS.filter(x=>days.includes(x)), split=SPLITS[sorted.length]||[], pool={};
+  const sorted=DAYS.filter(x=>days.includes(x)), gg=S&&S.goals&&S.goals.main==='gymgirl', split=gg?sorted.map((_,i)=>i%2?'ggb':'gga'):(SPLITS[sorted.length]||[]), pool={};
   for(const k of Object.keys(old).sort((x,y)=>(x.startsWith('s_')?1:0)-(y.startsWith('s_')?1:0))){ const pl=old[k]; if(!pl) continue; const t=pl.tpl||(TEMPLATES.find(x=>x.title===pl.title)||{}).id; if(t && !pool[t]) pool[t]={...pl, tpl:t}; }
   const plan={};
   sorted.forEach((d,i)=>{ const id=split[i], t=tplById(id); plan[d]=pool[id]||{tpl:id, title:t.title, items:t.items.map(([exId,sets,reps])=>({exId,sets,reps}))}; });
@@ -1177,7 +1184,8 @@ function viewHoy(){
   <div class="card"><div class="row between"><div class="tiny">CITAS DE ESTA SEMANA</div><div class="pill ${cdone&&cdone===cit.length?'mn':''}">${cdone} / ${cit.length}</div></div>
     <div class="week">${DAYS.map(d=>{ const c=cit.find(x=>x.d===d), isT=d===today; return `<div class="wd ${c?(c.done?'done':'plan'):''} ${isT?'today':''}">${DL[d]}<div class="dot">${c&&c.done?'✓':''}</div></div>`; }).join('')}</div>
     ${!S.calAdded?`<button class="btn ghost mt2" data-a="ics">${ic('calendar')} Añadir mis citas al calendario</button>`:''}</div>
-  <button class="card" style="width:100%;text-align:left" data-a="tips"><div class="row"><div class="emo" style="color:var(--accent)">${ic('sparkle')}</div><div class="grow"><div class="tiny">TRUCO DEL DÍA</div><div class="name">${tip.t}</div><div class="muted">${tip.d}</div></div></div></button>
+  ${goals().main==='gymgirl'&&ggNext()&&ggNext().id!=='g10'?ggTodayCard():''}
+  ${goals().main==='gymgirl'&&ggNext()&&ggNext().id!=='g10'?'':`<button class="card" style="width:100%;text-align:left" data-a="tips"><div class="row"><div class="emo" style="color:var(--accent)">${ic('sparkle')}</div><div class="grow"><div class="tiny">TRUCO DEL DÍA</div><div class="name">${tip.t}</div><div class="muted">${tip.d}</div></div></div></button>`}
   <button class="link center" style="display:flex;align-items:center;gap:6px;margin:8px auto 0;color:var(--ink-3)" data-a="guide">${ic('help','width:16px;height:16px')} ¿Cómo funciona GirlGym?</button>
   </div>`;
 }
@@ -1480,7 +1488,7 @@ const A = {
     el.disabled=true; let taken=false; try{ const r=await SB.rpc('find_friend_username',{p_username:u}); taken=!!(r.data&&r.data.length); }catch(e){}
     el.disabled=false; if(taken){ ui.onbData.username=u; toast(`😅 @${u} ya está cogido, prueba otro`); return; }
     ui.onbData.username=u; ui.onb++; render(); },
-  onbDone:()=>{ const d=ui.onbData; S.profile={name:d.name, days:d.days, since:Date.now(), time:d.time||'18:30'}; S.goals={...(d.goals||{main:'pullup',comp:null})}; S.plan=buildPlan(d.days); if(SB&&USER) setupSocialProfile({...d});
+  onbDone:()=>{ const d=ui.onbData; S.profile={name:d.name, days:d.days, since:Date.now(), time:d.time||'18:30'}; S.goals={...(d.goals||{main:'gymgirl',comp:null})}; S.plan=buildPlan(d.days); if(SB&&USER) setupSocialProfile({...d});
     const pre=[[],['r1','r2'],['r1','r2','r3','r4','r5']][d.lvl]; pre.forEach(id=>S.road[id]=Date.now());
     save(); render(); confetti(); toast(`¡Bienvenida, ${d.name}! 💖`); },
   start:el=>checkin(el.dataset.v),
@@ -2105,11 +2113,11 @@ document.addEventListener('submit', e=>{
 
 /* ---------- Objetivos: 1 principal + 1 complementario ---------- */
 const GOALS = {
+  gymgirl:  {n:'GymGirl', e:'💪', d:'Empezar en el gym sin vergüenza'},
   pullup:   {n:'Pull-up', e:'👑', d:'Tu primera dominada, paso a paso'},
   splits:   {n:'Apertura de piernas', e:'🧘‍♀️', d:'Bajar centímetros hasta llegar al suelo'},
   handstand:{n:'Handstand', e:'🤸‍♀️', d:'Aguantar el pino', soon:true},
   booty:    {n:'Super Booty', e:'🍑', d:'Glúteos más fuertes', soon:true},
-  gymgirl:  {n:'GymGirl', e:'💪', d:'Empezar en el gym sin vergüenza', soon:true},
 };
 const SPLIT_STEPS = [50,40,30,20,10,5,0];   // cm del suelo (lateral o frontal)
 const SPLIT_BLOCK = {comp:[['lunge_hf',2,45],['pancake',2,45],['side_split',2,45]],
@@ -2121,6 +2129,7 @@ function splitBest(){ const m=S.measures||[]; const side=m.filter(x=>x.side!=nul
 function goalProgress(g){
   if(g==='pullup'){ const n=ROAD.filter(r=>S.road[r.id]).length; return {n, of:ROAD.length, next:ROAD.find(r=>!S.road[r.id])}; }
   if(g==='splits'){ const b=splitBest().any; const n=b==null?0:SPLIT_STEPS.filter(v=>b<=v).length; return {n, of:SPLIT_STEPS.length, best:b}; }
+  if(g==='gymgirl'){ const n=GG_STEPS.filter(x=>(S.gg||{})[x.id]).length; return {n, of:GG_STEPS.length}; }
   return {n:0, of:1};
 }
 function checkSplitSteps(){ const b=splitBest().any; if(b==null) return []; S.splitDone=S.splitDone||{}; const got=[];
@@ -2152,6 +2161,7 @@ function goalCard(g, role){
       ${due&&last?'<p class="tiny center mt">Toca medir: una vez por semana es perfecto.</p>':''}
       <div class="road mt2">${SPLIT_STEPS.map((v,i)=>{ const done=p.best!=null&&p.best<=v; return `<div class="step ${done?'done':v===nextV?'next':''}"><div class="bub">${done?ic('check','width:18px;height:18px'):i+1}</div><div class="grow"><div class="tt">${splitStepName(v)}</div>${done&&S.splitDone&&S.splitDone[v]?`<div class="muted">✅ ${fmtD(S.splitDone[v])}</div>`:''}</div></div>`; }).join('')}</div>
       <p class="tiny mt">Tensión sí, dolor no. Se trabaja con un bloque de estiramientos y fuerza al final de tus entrenos.</p>`; }
+  if(g==='gymgirl') body=`<p class="muted" style="margin-bottom:6px">Misiones de confianza, de una en una. Sin prisa y sin comparaciones.</p>${ggCard()}`;
   return `<div class="card"><div class="row between"><div class="tiny">${title}</div><span class="pill pk">${p.n}/${p.of}</span></div>
     <div class="row mt"><span style="font-size:30px">${G.e}</span><div class="grow"><h2 style="margin:0">${G.n}</h2><div class="muted">${G.d}</div></div></div>
     <div class="bar mt"><i style="width:${p.n/p.of*100}%"></i></div>${body}</div>`;
@@ -2182,9 +2192,9 @@ function measureModal(){
 Object.assign(A,{
   goalsPick:()=>{ ui.gsel=null; goalsModal(); },
   gPick:el=>{ const r=el.dataset.r, v=el.dataset.v||null; ui.gsel[r]=v; if(r==='main'&&ui.gsel.comp===v) ui.gsel.comp=null; goalsModal(); },
-  gSave:()=>{ S.goals={...ui.gsel}; ui.gsel=null; save(); closeModal(); render(); toast('🎯 ¡Objetivos guardados!'); },
+  gSave:()=>{ const was=goals().main; S.goals={...ui.gsel}; ui.gsel=null; if((was==='gymgirl')!==(S.goals.main==='gymgirl')){ S.planStash=S.planStash||{}; for(const k in S.plan){ const t=S.plan[k].tpl; if(t) S.planStash[t]=S.plan[k]; } S.plan=buildPlan(S.profile.days, Object.fromEntries(Object.entries(S.planStash).map(([t,v])=>['s_'+t,v]))); } save(); closeModal(); render(); toast('🎯 ¡Objetivos guardados!'); },
   measure:()=>measureModal(),
-  onbGoal:el=>{ const r=el.dataset.r, v=el.dataset.v||null; ui.onbData.goals=ui.onbData.goals||{main:'pullup',comp:null}; ui.onbData.goals[r]=v; if(r==='main'&&ui.onbData.goals.comp===v) ui.onbData.goals.comp=null; render(); },
+  onbGoal:el=>{ const r=el.dataset.r, v=el.dataset.v||null; ui.onbData.goals=ui.onbData.goals||{main:'gymgirl',comp:null}; ui.onbData.goals[r]=v; if(r==='main'&&ui.onbData.goals.comp===v) ui.onbData.goals.comp=null; render(); },
 });
 document.addEventListener('submit', e=>{
   if(e.target.id!=='measureForm') return; e.preventDefault();
@@ -2197,6 +2207,45 @@ document.addEventListener('submit', e=>{
   if(got.length){ confetti(70); buzz([60,40,60]); toast(`🎉 ¡Nuevo paso! ${splitStepName(got[got.length-1])}`); }
   else if(better){ confetti(40); toast(`🎉 ¡${+(prev.any-now.any).toFixed(1)} cm más cerca del suelo!`); }
   else toast('📏 Medición guardada. ¡La constancia gana!');
+});
+
+/* ---------- GymGirl: empezar en el gym sin vergüenza ---------- */
+// Misiones de confianza. auto: se marcan solas; las demás, con "¡Hecho!".
+const GG_STEPS = [
+  {id:'g1', e:'🎒', t:'Prepara tu bolsa', d:'Agua, toalla, candado, ropa en la que te sientas a gusto y tus auriculares. Déjala junto a la puerta.'},
+  {id:'g2', e:'🚪', t:'Entra y da una vuelta', d:'Hoy solo vas a conocer el sitio: dónde están los vestuarios, las máquinas y el agua. Sin entrenar. Misión cumplida al cruzar la puerta.'},
+  {id:'g3', e:'🚲', t:'15 minutos de bici o elíptica', d:'Cardio suave para estar en el gym sin presión. Ponte tu podcast favorito.'},
+  {id:'g4', e:'🏋️‍♀️', t:'Tu primer entreno completo', d:'Haz tu entreno de máquinas siguiendo la app. Cada máquina tiene su vídeo.', auto:()=>S.workouts.length>=1},
+  {id:'g5', e:'🙋‍♀️', t:'Pregunta algo a un monitor', d:'Cómo se ajusta una máquina, por ejemplo. Están para eso, y a todas nos ha pasado.'},
+  {id:'g6', e:'🪞', t:'Entra en la zona de pesos libres', d:'Coge unas mancuernas y haz un ejercicio allí. Nadie te mira tanto como crees.'},
+  {id:'g7', e:'📅', t:'Una semana con todas tus citas', d:'Cumple todas las citas de una semana. Ahí empieza el hábito.', auto:()=>{ const c=weekCitas(); return c.length>0&&c.every(x=>x.done); }},
+  {id:'g8', e:'⏰', t:'Entrena en hora punta', d:'Ve una vez a la hora con más gente. Si puedes con eso, puedes con todo.'},
+  {id:'g9', e:'🔥', t:'10 entrenos', d:'Diez veces has elegido ir. Eso ya es tuyo.', auto:()=>S.workouts.length>=10},
+  {id:'g10',e:'👑', t:'¡Eres una GymGirl!', d:'El gym ya es tu sitio. Elige tu próximo objetivo: Pull-up, Handstand o Super Booty.'},
+];
+const ggNext = () => GG_STEPS.find(s=>!(S.gg||{})[s.id]);
+function ggMark(id){ S.gg=S.gg||{}; if(S.gg[id]) return false; S.gg[id]=Date.now(); addXP(100); return true; }
+function checkGG(){ if(!hasGoal('gymgirl')) return []; const got=[];
+  for(const s of GG_STEPS){ if((S.gg||{})[s.id]) continue; if(s.id==='g10' && GG_STEPS.slice(0,9).every(x=>(S.gg||{})[x.id])){ ggMark('g10'); got.push(s); continue; }
+    if(s.auto&&s.auto()){ ggMark(s.id); got.push(s); } }
+  return got; }
+function ggCard(){
+  const next=ggNext();
+  return `<div class="road mt">${GG_STEPS.map((s,i)=>{ const done=(S.gg||{})[s.id], cur=s===next;
+    return `<div class="step ${done?'done':cur?'next':''}" style="${!done&&!cur?'opacity:.55':''}"><div class="bub">${done?ic('check','width:18px;height:18px'):i+1}</div><div class="grow"><div class="tt">${s.e} ${s.t}</div>
+      ${done?`<div class="muted">✅ ${fmtD(done)}</div>`:cur?`<div class="muted">${s.d}</div>${s.auto&&s.id!=='g10'?'<div class="tiny mt">Se marca sola al registrarlo en la app.</div>':s.id!=='g10'?`<button class="btn sm mt" data-a="ggDone" data-v="${s.id}">${ic('check')} ¡Hecho!</button>`:''}`:''}</div></div>`; }).join('')}</div>`;
+}
+function ggTodayCard(){
+  const s=ggNext(); if(!s||s.id==='g10') return '';
+  return `<div class="card" style="border:1.5px solid var(--accent-t2)"><div class="tiny">TU MISIÓN GYMGIRL</div>
+    <div class="row mt"><span style="font-size:30px">${s.e}</span><div class="grow"><div class="name">${s.t}</div><div class="muted">${s.d}</div></div></div>
+    ${s.auto?'<p class="tiny mt">Se marca sola al registrarlo en la app.</p>':`<button class="btn mt" data-a="ggDone" data-v="${s.id}">${ic('check')} ¡Hecho!</button>`}</div>`;
+}
+Object.assign(A,{
+  ggDone:el=>{ const s=GG_STEPS.find(x=>x.id===el.dataset.v); if(!s||!ggMark(s.id)) return;
+    const extra=checkGG(); save(); render(); confetti(60); buzz([60,40,60]);
+    toast(`${s.e} ¡Misión cumplida! +100 XP`); if(extra.some(x=>x.id==='g10')) setTimeout(()=>{ confetti(90); toast('👑 ¡Eres una GymGirl!'); },1500);
+    postActivity('badge','',{id:'gg_'+s.id}); },
 });
 
 /* ---------- arranque ---------- */

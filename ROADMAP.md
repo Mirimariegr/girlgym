@@ -38,7 +38,7 @@ las compras integradas y Apple Salud llevan más tiempo).
 - [ ] 🤸‍♀️ Handstand (pino)
 - [x] 🧘‍♀️ Apertura de piernas (splits): mediciones en cm, gráfica, 7 pasos, bloque de movilidad + fuerza
 - [ ] 🍑 Super Booty
-- [ ] 💪 GymGirl: empezar en el gym sin vergüenza
+- [x] 💪 GymGirl: 10 misiones de confianza, plan de máquinas para principiantes, misión del día en Hoy
 - [ ] Estudios de cada objetivo en la sección Ciencia
 
 ## 3 · Legal y privacidad (en paralelo, con el agente legal → `docs/agente-legal.md`)
