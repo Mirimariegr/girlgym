@@ -44,6 +44,8 @@ las compras integradas y Apple Salud llevan más tiempo).
 ## 3 · Legal y privacidad (en paralelo, con el agente legal → `docs/agente-legal.md`)
 - [ ] Política de privacidad, consentimientos de salud, términos, exención médica, aviso de IA, normas de la comunidad
 - [ ] Revisión por una abogada + valorar seguro de responsabilidad civil
+- [x] Seguir a la fundadora es opcional (casilla al registrarse) · Glow ya no recibe datos de salud (ciclo, energía, síntomas)
+- [ ] Ejecutar `supabase/founder-optional.sql` y volver a desplegar la función `coach`
 - [ ] Pantallas de consentimiento en el registro + borrar mi cuenta y descargar mis datos
 - [ ] Botón "denunciar" + moderación
 

@@ -3259,6 +3259,18 @@ window.I18N = {
 "🍑 BLOQUE BOOTY": [
 "🍑 BOOTY BLOCK",
 "🍑 BOOTY-BLOKK"
+],
+"Seguir a la fundadora 💖": [
+"Follow the founder 💖",
+"Følg grunnleggeren 💖"
+],
+"Verás sus publicaciones en tu Feed y ella las tuyas. Puedes dejar de seguirla cuando quieras.": [
+"You'll see her posts in your Feed and she'll see yours. You can unfollow her anytime.",
+"Du ser innleggene hennes i feeden din, og hun ser dine. Du kan slutte å følge henne når som helst."
+],
+"Glow no recibe tus datos de salud (ciclo, energía, síntomas). Comparte solo lo que quieras.": [
+"Glow doesn't receive your health data (cycle, energy, symptoms). Only share what you want to.",
+"Glow får ikke helsedataene dine (syklus, energi, symptomer). Del bare det du vil."
 ]
 };
 

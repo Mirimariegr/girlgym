@@ -1,4 +1,4 @@
--- GirlGym 💖 — La fundadora es amiga de todas las socias automáticamente.
+-- GirlGym 💖 — Las socias pueden elegir seguir a la fundadora al registrarse (opcional).
 -- 1) Cambia 'tu_usuario' (línea de abajo) por TU @usuario de GirlGym, sin la @.
 -- 2) Pégalo entero en Supabase → SQL Editor → Run. Es seguro ejecutarlo varias veces.
 
@@ -30,22 +30,17 @@ begin
 end $$;
 revoke all on function public.friend_with_founder(uuid) from public, anon, authenticated;
 
--- Cada vez que una socia nueva crea su perfil (o cambia su @usuario), se conecta con la fundadora
-create or replace function public.trg_friend_with_founder() returns trigger
+-- Seguir a la fundadora es OPCIONAL: la socia lo elige al registrarse (casilla) y la app llama a follow_founder().
+drop trigger if exists on_profile_friend_founder on public.friend_profiles;
+drop function if exists public.trg_friend_with_founder();
+
+create or replace function public.follow_founder() returns void
 language plpgsql security definer set search_path = public as $$
 begin
-  perform public.friend_with_founder(new.user_id);
-  -- si quien se registra o cambia el usuario ES la fundadora, conectar con todas
-  if new.username = (select value from app_settings where key = 'founder_username') then
-    perform public.friend_with_founder(p.user_id) from friend_profiles p where p.user_id <> new.user_id;
-  end if;
-  return new;
+  if auth.uid() is null then return; end if;
+  perform public.friend_with_founder(auth.uid());
 end $$;
-drop trigger if exists on_profile_friend_founder on public.friend_profiles;
-create trigger on_profile_friend_founder after insert or update of username on public.friend_profiles
-  for each row execute function public.trg_friend_with_founder();
-
--- Socias que ya existían: conectarlas ahora
-select public.friend_with_founder(user_id) from public.friend_profiles;
+revoke all on function public.follow_founder() from public, anon;
+grant execute on function public.follow_founder() to authenticated;
 
 notify pgrst, 'reload schema';

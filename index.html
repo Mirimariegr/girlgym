@@ -692,7 +692,7 @@ function mdLite(t){
   if(inList) out+='</ul>'; return out.replace(/(<br>)+$/,'');
 }
 function coachContext(){
-  const d=new Date().getDay(), pl=S.plan[d], next=ROAD.find(r=>!S.road[r.id]), inf=cycleInfo(), last=S.workouts[S.workouts.length-1];
+  const d=new Date().getDay(), pl=S.plan[d], next=ROAD.find(r=>!S.road[r.id]);
   const item=it=>{ const e=ex(it.exId); return `${e.name} (${it.sets}×${it.reps}${e.kind==='time'?' s':''})`; };
   const L=[`Idioma de la usuaria: ${({es:'español',en:'inglés',no:'noruego (bokmål)'})[LANG]}`, `Nombre: ${S.profile.name}`, `Días de entreno: ${DAYS.filter(x=>S.profile.days.includes(x)).map(x=>DN[x]).join(', ')}`,
     pl&&pl.items.length?`Entreno de hoy (${pl.title}): ${pl.items.map(item).join('; ')}`:'Hoy no tiene entreno planificado',
@@ -700,8 +700,6 @@ function coachContext(){
     `Camino a la dominada: ${ROAD.filter(r=>S.road[r.id]).length}/${ROAD.length} pasos. ${next?'Siguiente paso: '+next.t:'¡Ya hace dominadas!'}`,
     `Récords: colgarse ${bestOf('hang')} s, negativas ${bestOf('neg')} reps, dominadas ${bestOf('pull')}`,
     `Entrenos registrados: ${S.workouts.length}`];
-  if(inf) L.push(`Ciclo: día ${inf.day}, ${PHASES[inf.ph].n}`);
-  if(last&&last.meta&&last.meta.energy) L.push(`Energía en el último entreno: ${({low:'baja',ok:'normal',high:'alta'})[last.meta.energy]}${last.meta.symptoms&&last.meta.symptoms.length?' ('+last.meta.symptoms.join(', ')+')':''}`);
   if(S.active) L.push(`AHORA MISMO está entrenando: ${S.active.entries.map(e=>ex(e.exId).name).join(', ')}`);
   return L.join('\n');
 }
@@ -728,7 +726,7 @@ function viewCoach(){
       ${msgs.length?`<button class="link" style="align-self:center;color:var(--ink-3);margin-top:6px" data-a="coachClear">Empezar conversación nueva</button>`:''}
       <div id="chatEnd"></div>
     </div>
-    <p class="tiny center mt">Glow es una IA: puede equivocarse. Si algo te duele, para y consulta a un profesional.</p></div>
+    <p class="tiny center mt">Glow es una IA: puede equivocarse. Si algo te duele, para y consulta a un profesional.</p><p class="tiny center">Glow no recibe tus datos de salud (ciclo, energía, síntomas). Comparte solo lo que quieras.</p></div>
     ${ready?`<form class="chatbar" id="coachForm"><input class="field" id="coachIn" placeholder="Escribe tu duda…" autocomplete="off" maxlength="1000" ${ui.coachBusy?'disabled':''}><button class="btn sm" type="submit" ${ui.coachBusy?'disabled':''} aria-label="Enviar">${ic('send')}</button></form>`:''}`;
 }
 async function coachSend(text){
@@ -793,6 +791,7 @@ async function setupSocialProfile(d){
     else if(d.username){ await SB.from('friend_profiles').update({username:d.username, name:d.name.slice(0,40)}).eq('user_id',uid); }
     if(d.photo){ const blob=await (await fetch(d.photo)).blob(), path=`${uid}/avatar-${Date.now()}.jpg`;
       const up=await SB.storage.from('avatars').upload(path, blob, {contentType:'image/jpeg'}); if(!up.error) await SB.from('friend_profiles').update({avatar_path:path}).eq('user_id',uid); }
+    if(d.followFounder){ try{ await SB.rpc('follow_founder'); }catch(e){} }
   }catch(e){ console.warn('profile setup', e); }
   loadSocial();
 }
@@ -1069,6 +1068,7 @@ function viewOnb(){
      <p class="tiny mt2">TU NOMBRE DE USUARIO</p>
      <div class="row mt" style="gap:0"><span class="f" style="font-size:22px;color:var(--pink-d);padding:0 6px 0 2px">@</span><input class="field" id="onbUser" value="${esc(d.username||suggestUser(d.name))}" maxlength="20" autocapitalize="off" autocomplete="off"></div>
      <p class="tiny mt">3–20 letras, números, punto o _ · Tus amigas te buscarán así</p>
+     <label class="card mt2" style="display:flex;gap:12px;align-items:center;padding:14px;cursor:pointer"><input type="checkbox" id="onbFounder" ${d.followFounder?'checked':''} style="width:22px;height:22px;accent-color:var(--pink);flex:none"><span><b>Seguir a la fundadora 💖</b><br><span class="muted" style="font-size:13px">Verás sus publicaciones en tu Feed y ella las tuyas. Puedes dejar de seguirla cuando quieras.</span></span></label>
      <button class="btn mt2" data-a="onbProfile">Siguiente</button>
      <p class="tiny center mt2">${ui.onb+1} / ${ids.length}</p></div>`;
   const steps=[
@@ -1493,7 +1493,7 @@ const A = {
     i.onchange=()=>{ const f=i.files[0]; if(!f) return; const img=new Image(), url=URL.createObjectURL(f);
       img.onload=()=>{ const Z=400, m=Math.min(img.width,img.height), c=document.createElement('canvas'); c.width=c.height=Z; c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,Z,Z); URL.revokeObjectURL(url); ui.onbData.photo=c.toDataURL('image/jpeg',.85); render(); };
       img.src=url; }; i.click(); },
-  onbProfile:async el=>{ const u=cleanUser($('#onbUser')?.value); if(!USER_RE.test(u)){ toast('Usa 3–20 letras, números, punto o _ (sin espacios)'); return; }
+  onbProfile:async el=>{ ui.onbData.followFounder=!!$('#onbFounder')?.checked; const u=cleanUser($('#onbUser')?.value); if(!USER_RE.test(u)){ toast('Usa 3–20 letras, números, punto o _ (sin espacios)'); return; }
     el.disabled=true; let taken=false; try{ const r=await SB.rpc('find_friend_username',{p_username:u}); taken=!!(r.data&&r.data.length); }catch(e){}
     el.disabled=false; if(taken){ ui.onbData.username=u; toast(`😅 @${u} ya está cogido, prueba otro`); return; }
     ui.onbData.username=u; ui.onb++; render(); },
