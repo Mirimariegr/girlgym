@@ -3271,6 +3271,130 @@ window.I18N = {
 "Glow no recibe tus datos de salud (ciclo, energía, síntomas). Comparte solo lo que quieras.": [
 "Glow doesn't receive your health data (cycle, energy, symptoms). Only share what you want to.",
 "Glow får ikke helsedataene dine (syklus, energi, symptomer). Del bare det du vil."
+],
+"Esto es Premium": [
+"This is Premium",
+"Dette er Premium"
+],
+"está incluido en Premium.": [
+"is included in Premium.",
+"er inkludert i Premium."
+],
+"Hazte Premium para tenerlo todo.": [
+"Go Premium to get everything.",
+"Bli Premium for å få alt."
+],
+"Publicar en el Feed": [
+"Posting in the Feed",
+"Publisere i feeden"
+],
+"Fotos de progreso": [
+"Progress photos",
+"Fremgangsbilder"
+],
+"Objetivo complementario": [
+"Secondary goal",
+"Ekstramål"
+],
+"Glow, tu coach": [
+"Glow, your coach",
+"Glow, coachen din"
+],
+"CON PREMIUM": [
+"WITH PREMIUM",
+"MED PREMIUM"
+],
+"SIEMPRE GRATIS": [
+"ALWAYS FREE",
+"ALLTID GRATIS"
+],
+"Tu plan, tus citas, registrar entrenos, tu objetivo principal, tu ciclo y tus datos.": [
+"Your plan, your gym dates, logging workouts, your main goal, your cycle and your data.",
+"Planen din, treningsavtalene dine, logging av økter, hovedmålet ditt, syklusen din og dataene dine."
+],
+"Anual": [
+"Yearly",
+"Årlig"
+],
+"Mensual": [
+"Monthly",
+"Månedlig"
+],
+"· ahorra un 44 %": [
+"· save 44%",
+"· spar 44 %"
+],
+"IVA incluido": [
+"VAT included",
+"Inkl. mva."
+],
+"Cancela cuando quieras": [
+"Cancel anytime",
+"Avslutt når du vil"
+],
+"Tienes códigos de descuento en el pago": [
+"Discount codes can be added at checkout",
+"Rabattkoder kan legges inn ved betaling"
+],
+"Muy pronto podrás hacerte Premium desde aquí 💖": [
+"Soon you'll be able to go Premium from here 💖",
+"Snart kan du bli Premium herfra 💖"
+],
+"Mi suscripción": [
+"My subscription",
+"Abonnementet mitt"
+],
+"Prueba gratis: te quedan": [
+"Free trial: you have",
+"Gratis prøveperiode: du har"
+],
+"Premium hasta el": [
+"Premium until",
+"Premium til"
+],
+"(se renueva sola si no la cancelas).": [
+"(renews automatically unless you cancel).",
+"(fornyes automatisk hvis du ikke avslutter)."
+],
+"Premium 💎": [
+"Premium 💎",
+"Premium 💎"
+],
+"Plan gratis. Tus datos y tu progreso siguen aquí.": [
+"Free plan. Your data and progress are still here.",
+"Gratisplan. Dataene og fremgangen din er fortsatt her."
+],
+"Gestionar o cancelar": [
+"Manage or cancel",
+"Administrer eller avslutt"
+],
+"Tu prueba ha terminado": [
+"Your trial has ended",
+"Prøveperioden din er over"
+],
+"Gracias por estos 30 días. Puedes seguir con el plan gratis o hacerte Premium para tenerlo todo.": [
+"Thanks for these 30 days. You can continue on the free plan or go Premium to get everything.",
+"Takk for disse 30 dagene. Du kan fortsette med gratisplanen eller bli Premium for å få alt."
+],
+"Seguir con el plan gratis": [
+"Continue on the free plan",
+"Fortsett med gratisplanen"
+],
+"💎 ¡Bienvenida a Premium!": [
+"💎 Welcome to Premium!",
+"💎 Velkommen til Premium!"
+],
+"Glow es Premium": [
+"Glow is Premium",
+"Glow er Premium"
+],
+"Tus conversaciones siguen aquí. Hazte Premium para seguir preguntando.": [
+"Your conversations are still here. Go Premium to keep asking.",
+"Samtalene dine er fortsatt her. Bli Premium for å fortsette å spørre."
+],
+"Ver Premium": [
+"See Premium",
+"Se Premium"
 ]
 };
 
@@ -3356,4 +3480,6 @@ window.I18N_RULES = [
   [/^Peso muerto rumano: (\d+) reps con ([\d.]+) kg$/, ['Romanian deadlift: $1 reps with $2 kg','Rumensk markløft: $1 reps med $2 kg']],
   [/^Marcas calculadas con tu peso \(([\d.]+) kg\)\.$/, ['Milestones calculated from your weight ($1 kg).','Milepæler regnet ut fra vekten din ($1 kg).']],
   [/^Marcas calculadas con 60 kg de referencia\.$/, ['Milestones calculated using 60 kg as a reference.','Milepæler regnet ut med 60 kg som referanse.']],
+  [/^Anual · ([\d,]+ €)$/, ['Yearly · $1','Årlig · $1']],
+  [/^Mensual · ([\d,]+ €)$/, ['Monthly · $1','Månedlig · $1']],
 ];

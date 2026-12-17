@@ -6,4 +6,10 @@
 window.GLOWFIT_CONFIG = {
   supabaseUrl: 'https://mitgknmflqqktjxtumuk.supabase.co',
   supabaseAnonKey: 'sb_publishable_KE8m3xLC3aU3pnxZxJ02Rg_BiRnhTPz',
+  // 💳 Stripe → Payment Links (son públicos). Vacíos = "Muy pronto podrás hacerte Premium".
+  stripe: {
+    monthly: '',   // enlace del plan mensual (2,99 €)
+    yearly:  '',   // enlace del plan anual (19,99 €)
+    portal:  '',   // Stripe → Settings → Billing → Customer portal → enlace de acceso
+  },
 };

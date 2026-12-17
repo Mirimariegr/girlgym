@@ -55,7 +55,8 @@ las compras integradas y Apple Salud llevan más tiempo).
 - [ ] Dominio propio + correo de contacto (`hola@…`)
 - [ ] Emails: bienvenida, fin de la prueba, novedades (con permiso)
 - [ ] Notificaciones push (app instalada): recordatorio de entreno, ánimo de una amiga
-- [ ] Suscripción web con Stripe: 30 días gratis → Premium mensual + códigos de descuento
+- [x] Suscripción web con Stripe programada (Payment Links + webhook): 30 días gratis sin tarjeta → Premium 2,99 €/mes o 19,99 €/año, plan gratis limitado, códigos de descuento
+- [ ] Crear la cuenta de Stripe y seguir `docs/stripe.md`
 
 ## 5 · Lanzamiento (enero)
 - [ ] Beta privada con 20–50 chicas (enlace + código de invitación)

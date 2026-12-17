@@ -546,6 +546,7 @@ async function onLogin(user){
   await refreshPhotoStats(); if(S.profile) sweep(true);
   loadSocial();
   render();
+  await loadAiStatus(); if(S.profile){ if(/[?&]pago=ok/.test(location.search)) afterPayReturn(); else checkTrialEnd(); }
 }
 function onLogout(){
   stopHold(); stopRest(); clearTimeout(pushT);
@@ -703,7 +704,7 @@ function coachContext(){
   if(S.active) L.push(`AHORA MISMO está entrenando: ${S.active.entries.map(e=>ex(e.exId).name).join(', ')}`);
   return L.join('\n');
 }
-async function loadAiStatus(){ if(!SB||!USER) return; try{ const r=await SB.rpc('my_ai_status').maybeSingle(); if(r.data){ ui.aiStatus=r.data; if(ui.tab==='coach'&&!$('.ov')&&!ui.coachBusy){ const i=$('#coachIn'), v=i?i.value:''; render(); const j=$('#coachIn'); if(j&&v) j.value=v; } } }catch(e){} }
+async function loadAiStatus(){ if(!SB||!USER) return; try{ const r=await SB.rpc('my_ai_status').maybeSingle(); if(r.data){ ui.aiStatus=r.data; if(ui.tab==='ajustes'&&!$('.ov')) render(); if(ui.tab==='coach'&&!$('.ov')&&!ui.coachBusy){ const i=$('#coachIn'), v=i?i.value:''; render(); const j=$('#coachIn'); if(j&&v) j.value=v; } } }catch(e){} }
 function aiMeter(){
   const a=ui.aiStatus; if(!a) return '';
   const pct=Math.min(100, Math.round(Number(a.used_usd)/Math.max(Number(a.limit_usd),0.0001)*100)), left=100-pct;
@@ -727,7 +728,8 @@ function viewCoach(){
       <div id="chatEnd"></div>
     </div>
     <p class="tiny center mt">Glow es una IA: puede equivocarse. Si algo te duele, para y consulta a un profesional.</p><p class="tiny center">Glow no recibe tus datos de salud (ciclo, energía, síntomas). Comparte solo lo que quieras.</p></div>
-    ${ready?`<form class="chatbar" id="coachForm"><input class="field" id="coachIn" placeholder="Escribe tu duda…" autocomplete="off" maxlength="1000" ${ui.coachBusy?'disabled':''}><button class="btn sm" type="submit" ${ui.coachBusy?'disabled':''} aria-label="Enviar">${ic('send')}</button></form>`:''}`;
+    ${ready&&!isPremium()?`<div class="card soft center mt"><span class="big-emo">💎</span><h3>Glow es Premium</h3><p class="muted">Tus conversaciones siguen aquí. Hazte Premium para seguir preguntando.</p><button class="btn mt" data-a="paywall">Ver Premium</button></div>`:''}
+    ${ready&&isPremium()?`<form class="chatbar" id="coachForm"><input class="field" id="coachIn" placeholder="Escribe tu duda…" autocomplete="off" maxlength="1000" ${ui.coachBusy?'disabled':''}><button class="btn sm" type="submit" ${ui.coachBusy?'disabled':''} aria-label="Enviar">${ic('send')}</button></form>`:''}`;
 }
 async function coachSend(text){
   text=String(text||'').trim(); if(!text || ui.coachBusy) return;
@@ -877,6 +879,7 @@ function viewAmigas(){
   </div>`;
 }
 function composer(wo){
+  if(!premiumOk('feed')) return;
   ui.comp={wo:wo||null, img:null};
   modal(`${wo?`<span class="big-emo">📣</span><h2 class="center">¡A presumir!</h2>`:`<h2>Nueva publicación</h2>`}
     ${wo?`<div class="row mt" style="gap:6px;flex-wrap:wrap;justify-content:center"><span class="pill pk">${esc(wo.title)}</span><span class="pill">${wo.min} min</span>${wo.km?`<span class="pill">${String(wo.km).replace('.',',')} km</span>`:''}${wo.sets?`<span class="pill">${wo.sets} series</span>`:''}${wo.prs?`<span class="pill mn">🏆 ${wo.prs}</span>`:''}</div>`:''}
@@ -1240,6 +1243,7 @@ function viewAjustes(){
       ${USER?`<p class="muted">${esc(USER.email)}</p><p class="tiny mt" id="syncLabel">${syncLabel()}</p>${ui.sync==='error'&&ui.syncErr?`<p class="tiny" style="word-break:break-word">Detalle: ${esc(ui.syncErr)}</p>`:''}<div class="row mt" style="flex-wrap:wrap;gap:8px"><button class="btn sm ghost" data-a="changePw">${ic('key')} Cambiar contraseña</button><button class="btn sm ghost" data-a="logout">${ic('logout')} Cerrar sesión</button></div>`
       :`<p class="muted">Usando la app sin cuenta: tus datos solo están en este móvil.</p>${CLOUD?`<button class="btn sm mt" data-a="toAuth">☁️ Crear cuenta o entrar</button>`:''}`}
     </div>
+    ${subCard()}
     <div class="card"><div class="row between"><div><h3 style="margin:0">Guía de GirlGym</h3><div class="tiny">Cómo funciona la app, en 1 minuto</div></div><button class="btn sm ghost" data-a="guide">${ic('help')} Ver</button></div></div>
     <div class="card"><h3>Preferencias</h3>
       <div class="row between mt"><span class="name">Descanso entre series</span><div class="seg" style="width:180px">${[60,90,120].map(s=>`<button class="${S.restSec===s?'on':''}" data-a="restSec" data-v="${s}">${s}s</button>`).join('')}</div></div>
@@ -1479,7 +1483,7 @@ function pickPhoto(){
    ACCIONES
    ========================================================= */
 const A = {
-  tab:el=>{ ui.tab=el.dataset.v; if(['logros','datos','ajustes','ciencia'].includes(ui.tab)) ui.yoTab=ui.tab; if(ui.tab==='amigas') loadSocial(); if(ui.tab==='coach') loadAiStatus(); render(); scrollTo(0,0); },
+  tab:el=>{ ui.tab=el.dataset.v; if(['logros','datos','ajustes','ciencia'].includes(ui.tab)) ui.yoTab=ui.tab; if(ui.tab==='amigas') loadSocial(); if(ui.tab==='coach'||ui.tab==='ajustes') loadAiStatus(); render(); scrollTo(0,0); },
   authMode:el=>{ const f=$('#authForm'); if(f){ const d=new FormData(f); ui.auth.email=String(d.get('email')||ui.auth.email); if(d.has('name')) ui.auth.name=String(d.get('name')); } ui.auth.mode=el.dataset.v; ui.auth.err=''; ui.auth.msg=''; render(); },
   authShow:el=>{ const i=$('#pwIn'); if(!i) return; const show=i.type==='password'; i.type=show?'text':'password';  },
   localMode:()=>{ try{ localStorage.setItem('glowfit-localmode','1'); }catch(e){} enterLocal(); },
@@ -1650,7 +1654,7 @@ const A = {
   resume:()=>{ const A=S.active; if(!A.pausedAt) return; A.pausedMs=(A.pausedMs||0)+(Date.now()-A.pausedAt); A.pausedAt=null; save(); render(); buzz(30); toast('💪 ¡Seguimos!'); },
   cancelWo:()=>{ if(confirm('¿Cancelar el entreno? No se guardará.')){ S.active=null; ui.holdT=null; stopRest(); save(); render(); } },
   delW:el=>{ if(confirm('¿Borrar este entreno del historial?')){ const w=S.workouts.find(w=>w.id===el.dataset.v); if(w&&w._s) S._del.push(w.id); S.workouts=S.workouts.filter(w=>w.id!==el.dataset.v); save(); render(); } },
-  addPhoto:()=>pickPhoto(),
+  addPhoto:()=>{ if(premiumOk('photos')) pickPhoto(); },
   photo:async el=>{ const p=(await allPhotos()).find(x=>x.id===el.dataset.v); if(!p) return; modal(`<img src="${p.data}" alt="" style="width:100%;border-radius:18px"><p class="center name mt">${new Date(p.date).toLocaleDateString(LOC(),{day:'numeric',month:'long',year:'numeric'})}</p><button class="btn ghost mt" data-a="delPhoto" data-v="${p.id}">🗑️ Borrar foto</button>`); },
   delPhoto:async el=>{ if(!confirm('¿Borrar esta foto?')) return; await delPhoto(el.dataset.v); await refreshPhotoStats(); closeModal(); render(); },
   close:()=>closeModal(),
@@ -2159,7 +2163,7 @@ const splitStepName = v => v===0 ? '¡Apertura completa: al suelo!' : `A ${v} cm
 function splitBlockEntries(){
   const g=goals(), out=[];
   const add=(name,B)=>{ const blk=g.main===name?B.main:g.comp===name?B.comp:null; if(blk) blk.forEach(([id,s,r])=>out.push({...makeEntry(id,s,r,false), blk:name})); };
-  const B={splits:SPLIT_BLOCK, handstand:(typeof HS_BLOCK!=='undefined')?HS_BLOCK:null, booty:(typeof BOOTY_BLOCK!=='undefined')?BOOTY_BLOCK:null}; [g.main,g.comp].forEach(n=>{ if(n&&B[n]) add(n,B[n]); });
+  const B={splits:SPLIT_BLOCK, handstand:(typeof HS_BLOCK!=='undefined')?HS_BLOCK:null, booty:(typeof BOOTY_BLOCK!=='undefined')?BOOTY_BLOCK:null}; [g.main,isPremium()?g.comp:null].forEach(n=>{ if(n&&B[n]) add(n,B[n]); });
   return out;
 }
 function goalChip(){ const g=goals(), G=GOALS[g.main], p=goalProgress(g.main);
@@ -2218,7 +2222,7 @@ function measureModal(){
 }
 Object.assign(A,{
   goalsPick:()=>{ ui.gsel=null; goalsModal(); },
-  gPick:el=>{ const r=el.dataset.r, v=el.dataset.v||null; ui.gsel[r]=v; if(r==='main'&&ui.gsel.comp===v) ui.gsel.comp=null; goalsModal(); },
+  gPick:el=>{ const r=el.dataset.r, v=el.dataset.v||null; if(r==='comp'&&v&&!isPremium()){ paywall('comp'); return; } ui.gsel[r]=v; if(r==='main'&&ui.gsel.comp===v) ui.gsel.comp=null; goalsModal(); },
   gSave:()=>{ const was=goals().main; S.goals={...ui.gsel}; ui.gsel=null; if((was==='gymgirl')!==(S.goals.main==='gymgirl')){ S.planStash=S.planStash||{}; for(const k in S.plan){ const t=S.plan[k].tpl; if(t) S.planStash[t]=S.plan[k]; } S.plan=buildPlan(S.profile.days, Object.fromEntries(Object.entries(S.planStash).map(([t,v])=>['s_'+t,v]))); } save(); closeModal(); render(); toast('🎯 ¡Objetivos guardados!'); if(hasGoal('booty')&&!S.profile.bw) setTimeout(()=>A.bwSet(),600); },
   measure:()=>measureModal(),
   compToggle:()=>{ ui.compOpen=!ui.compOpen; render(); },
@@ -2338,6 +2342,52 @@ Object.assign(A,{
 document.addEventListener('submit', e=>{ if(e.target.id!=='bwForm') return; e.preventDefault();
   const v=num(new FormData(e.target).get('bw')); if(v&&(v<30||v>250)){ toast('Revisa el número'); return; }
   S.profile.bw=v||null; save(); closeModal(); render(); toast('Guardado'); });
+
+/* ---------- Suscripción (Stripe Payment Links) ---------- */
+// Los enlaces se crean en Stripe → Payment Links y se pegan en config.js (son públicos).
+const PAY = (window.GLOWFIT_CONFIG && window.GLOWFIT_CONFIG.stripe) || {};
+const PRICES = {monthly:'2,99 €', yearly:'19,99 €'};
+function subStatus(){ const a=ui.aiStatus; if(!SB||!USER||!a) return null;
+  const left=a.trial_ends_at?Math.ceil((new Date(a.trial_ends_at)-Date.now())/864e5):0;
+  return {plan:a.plan, left:Math.max(0,left), until:a.premium_until}; }
+// Sin cuenta, o mientras no sabemos el plan, no bloqueamos nada
+function isPremium(){ const s=subStatus(); return !s || s.plan!=='free'; }
+function premiumOk(what){ if(isPremium()) return true; paywall(what); return false; }
+const PW_WHY = {feed:'Publicar en el Feed', photos:'Fotos de progreso', comp:'Objetivo complementario', coach:'Glow, tu coach'};
+function payUrl(kind){ const u=PAY[kind]; if(!u||!USER) return '';
+  return `${u}${u.includes('?')?'&':'?'}client_reference_id=${encodeURIComponent(USER.id)}&prefilled_email=${encodeURIComponent(USER.email||'')}`; }
+function planButtons(){
+  if(!PAY.monthly&&!PAY.yearly) return `<p class="muted mt">Muy pronto podrás hacerte Premium desde aquí 💖</p>`;
+  return `${PAY.yearly?`<button class="btn mt2" data-a="payGo" data-v="yearly">Anual · ${PRICES.yearly} <span style="opacity:.8;font-weight:600">· ahorra un 44 %</span></button>`:''}
+    ${PAY.monthly?`<button class="btn ghost mt" data-a="payGo" data-v="monthly">Mensual · ${PRICES.monthly}</button>`:''}
+    <p class="tiny center mt">IVA incluido · Cancela cuando quieras · Tienes códigos de descuento en el pago</p>`; }
+function paywall(what){
+  modal(`<span class="big-emo">💎</span><h2 class="center">Esto es Premium</h2>
+    <p class="muted center">${what&&PW_WHY[what]?`<b>${PW_WHY[what]}</b> está incluido en Premium.`:'Hazte Premium para tenerlo todo.'}</p>
+    <div class="card soft mt2" style="margin-bottom:0"><div class="tiny">CON PREMIUM</div>
+      <p class="mt" style="line-height:1.9">✨ Glow, tu coach<br>🎯 Objetivo complementario<br>📸 Fotos de progreso<br>📣 Publicar en el Feed</p>
+      <div class="tiny mt">SIEMPRE GRATIS</div><p class="muted mt">Tu plan, tus citas, registrar entrenos, tu objetivo principal, tu ciclo y tus datos.</p></div>
+    ${planButtons()}`); }
+function subCard(){ const s=subStatus(); if(!s) return '';
+  const txt = s.plan==='trial' ? `Prueba gratis: te quedan <b>${s.left} ${s.left===1?'día':'días'}</b>.`
+    : s.plan==='premium' ? (s.until?`Premium hasta el <b>${new Date(s.until).toLocaleDateString(LOC(),{day:'numeric',month:'long'})}</b> (se renueva sola si no la cancelas).`:'Premium 💎')
+    : 'Plan gratis. Tus datos y tu progreso siguen aquí.';
+  return `<div class="card"><h3>Mi suscripción</h3><p class="muted">${txt}</p>
+    ${s.plan==='premium'?(PAY.portal?`<button class="btn sm ghost mt" data-a="payPortal">Gestionar o cancelar</button>`:''):planButtons()}</div>`; }
+function checkTrialEnd(){ const s=subStatus(); if(!s||s.plan!=='free'||!S||S.trialEndSeen) return;
+  S.trialEndSeen=Date.now(); save();
+  modal(`<span class="big-emo">🌸</span><h2 class="center">Tu prueba ha terminado</h2>
+    <p class="muted center">Gracias por estos 30 días. Puedes seguir con el plan gratis o hacerte Premium para tenerlo todo.</p>${planButtons()}
+    <button class="link" style="display:block;margin:14px auto 0;color:var(--ink-3)" data-a="close">Seguir con el plan gratis</button>`); }
+async function afterPayReturn(){ if(!/[?&]pago=ok/.test(location.search)) return;
+  history.replaceState(null,'',location.pathname);
+  for(let i=0;i<6;i++){ await loadAiStatus(); if(isPremium()&&subStatus()&&subStatus().plan==='premium') break; await new Promise(r=>setTimeout(r,2500)); }
+  render(); confetti(60); toast('💎 ¡Bienvenida a Premium!'); }
+Object.assign(A,{
+  paywall:()=>paywall('coach'),
+  payGo:el=>{ const u=payUrl(el.dataset.v); if(u) location.href=u; },
+  payPortal:()=>{ const u=PAY.portal; if(u) window.open(`${u}${u.includes('?')?'&':'?'}prefilled_email=${encodeURIComponent(USER.email||'')}`,'_blank','noopener'); },
+});
 
 /* ---------- arranque ---------- */
 function boot(){
