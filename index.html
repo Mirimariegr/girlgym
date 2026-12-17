@@ -1047,7 +1047,7 @@ function viewHoy(){
   if(restToday && !doneToday) main=`<div class="card hero"><span class="big-emo">💤</span><h2 class="center">Hoy descansas</h2><p class="muted center">Has escuchado a tu cuerpo, y eso también es entrenar 💖 Mañana más.</p><button class="btn white mt2" data-a="pickDay">Al final sí me apetece</button></div>`;
   else if(doneToday) main=`<div class="card hero"><span class="big-emo">🌟</span><h2 class="center">¡Entreno hecho hoy!</h2><p class="muted center">Descansa, hidrátate y siéntete orgullosa 💖</p>${pl?'':''}</div>`;
   else if(pl && pl.items.length) main=`<div class="card hero"><div class="tiny">HOY TOCA</div><h2 style="font-size:26px;margin:4px 0 2px">${esc(pl.title)}</h2><p class="muted">${pl.items.length} ejercicios · ~${Math.round(pl.items.reduce((a,i)=>a+i.sets,0)*2.5)} min</p><button class="btn white mt2" data-a="start" data-v="${today}">${ic('play')} Empezar entreno</button><button class="link center" style="display:block;margin:14px auto 0;color:#fff" data-a="meh">Hoy no me apetece</button></div>`;
-  else if(S.runPlan && S.runPlan.days.includes(today) && runNext()) main='';
+  else if(FEATURES.running && S.runPlan && S.runPlan.days.includes(today) && runNext()) main='';
   else main=`<div class="card hero"><span class="big-emo">💤</span><h2 class="center">Hoy toca descanso</h2><p class="muted center">Los músculos crecen descansando. ¡Tú tranqui!</p><button class="btn white mt2" data-a="pickDay">Quiero entrenar igualmente</button></div>`;
 
   const c=curChallenge(); let ch;
@@ -1067,7 +1067,7 @@ function viewHoy(){
   </div>
   ${ch}
   <div class="card"><div class="row between"><div class="tiny">ESTA SEMANA</div><div class="pill">${ic('flame','width:14px;height:14px')} ${streak()} sem. seguidas</div></div>
-    <div class="week">${DAYS.map(d=>{ const day=ws+((d+6)%7)*864e5; const done=wk.some(w=>new Date(w.start).getDay()===d)||(S.runs||[]).some(r=>r.date>=ws&&new Date(r.date).getDay()===d); const rs=!done&&S.rest&&S.rest[dayKey(day)]; const isT=d===today; return `<div class="wd ${done?'done':(p.days.includes(d)||(S.runPlan&&S.runPlan.days.includes(d)))?'plan':''} ${isT?'today':''}">${DL[d]}<div class="dot">${done?'✓':rs?'💤':''}</div></div>`; }).join('')}</div>
+    <div class="week">${DAYS.map(d=>{ const day=ws+((d+6)%7)*864e5; const done=wk.some(w=>new Date(w.start).getDay()===d)||(S.runs||[]).some(r=>r.date>=ws&&new Date(r.date).getDay()===d); const rs=!done&&S.rest&&S.rest[dayKey(day)]; const isT=d===today; return `<div class="wd ${done?'done':(p.days.includes(d)||(FEATURES.running&&S.runPlan&&S.runPlan.days.includes(d)))?'plan':''} ${isT?'today':''}">${DL[d]}<div class="dot">${done?'✓':rs?'💤':''}</div></div>`; }).join('')}</div>
   </div>
   <button class="link center" style="display:flex;align-items:center;gap:6px;margin:8px auto 0;color:var(--ink-3)" data-a="guide">${ic('help','width:16px;height:16px')} ¿Cómo funciona GirlGym?</button>
   </div>`;
@@ -1075,7 +1075,7 @@ function viewHoy(){
 
 /* ---------- PLAN ---------- */
 function viewPlan(){
-  if(ui.planMode==='run') return viewRunning();
+  if(ui.planMode==='run' && FEATURES.running) return viewRunning();
   const p=S.profile;
   const daysHtml=DAYS.filter(d=>p.days.includes(d)).map(d=>{
     const pl=S.plan[d]||{title:'Entreno',items:[]}, open=!!(ui.openDays||{})[d];
@@ -1135,8 +1135,8 @@ function viewLogros(){
     <div class="bar mt"><i style="width:${L.cur/L.need*100}%"></i></div><div class="tiny mt">${L.cur} / ${L.need} XP para el siguiente nivel</div></div>
   <div class="card"><h2>Camino a la dominada</h2><p class="muted" style="margin-bottom:14px">Se marcan solos cuando lo registras entrenando. También puedes tocarlos.</p>
     <div class="road">${ROAD.map(r=>`<div class="step ${S.road[r.id]?'done':next===r?'next':''}" data-a="roadTap" data-v="${r.id}" style="cursor:pointer"><div class="bub">${S.road[r.id]?ic('check','width:18px;height:18px'):ROAD.indexOf(r)+1}</div><div class="grow"><div class="tt">${r.t}</div><div class="muted">${S.road[r.id]?'✅ '+fmtD(S.road[r.id]):r.tip}</div></div></div>`).join('')}</div></div>
-  <div class="card"><div class="row between"><h2>Insignias</h2><span class="pill pk">${Object.keys(S.badges).length}/${BADGES.length}</span></div>
-    <div class="badges mt">${BADGES.map(b=>`<div class="bdg ${S.badges[b.id]?'':'off'}"><span class="e">${b.e}</span><div class="l">${b.t}</div></div>`).join('')}</div></div>
+  <div class="card"><div class="row between"><h2>Insignias</h2><span class="pill pk">${BADGES.filter(b=>(FEATURES.running||!/^run|^race$/.test(b.id))&&S.badges[b.id]).length}/${BADGES.filter(b=>FEATURES.running||!/^run|^race$/.test(b.id)).length}</span></div>
+    <div class="badges mt">${BADGES.filter(b=>FEATURES.running||!/^run|^race$/.test(b.id)).map(b=>`<div class="bdg ${S.badges[b.id]?'':'off'}"><span class="e">${b.e}</span><div class="l">${b.t}</div></div>`).join('')}</div></div>
   <div class="card"><h3>Cómo ganar XP</h3><p class="muted">Serie completada +10 · Entreno terminado +50 · Récord +30 · Reto +120 · Insignia +100 · Paso del camino +150</p></div>
   </div>`;
 }
@@ -1552,35 +1552,38 @@ document.addEventListener('keydown', e=>{ if(e.key==='Enter' && e.target.id==='o
    planificador de carrera (calor, agua, geles) y sección Ciencia
    ========================================================= */
 
+// Running desactivado por ahora (se guardará para una futura app GirlRun). Cambiar a true para recuperarlo.
+const FEATURES = {running:false};
+
 /* ---------- Estudios (todos con enlace a la fuente original) ---------- */
 const STUDY_CATS = {running:'Running', calor:'Calor', nutricion:'Nutrición', mujer:'Salud de la mujer', ciclo:'Ciclo', fuerza:'Fuerza'};
 const STUDIES = [
-  {c:'calor', t:'El calor ralentiza a todas, y más a quien va más despacio',
+  {run:true, c:'calor', t:'El calor ralentiza a todas, y más a quien va más despacio',
    ref:'Ely, Cheuvront, Roberts y Montain (2007). Medicine & Science in Sports & Exercise 39(3):487–493.',
    url:'https://experts.umn.edu/en/publications/impact-of-weather-on-marathon-running-performance/',
    dice:'Analizaron años de resultados de siete maratones: los tiempos empeoran de forma progresiva cuando la temperatura ambiental (WBGT) sube de 5 a 25 °C, en mujeres y en hombres. Las corredoras y corredores más lentos son los que más rendimiento pierden.',
    app:'El planificador de carrera calcula la sensación térmica con la humedad y te propone salir más despacio cuando aprieta el calor.'},
-  {c:'calor', t:'Tu cuerpo se puede adaptar al calor',
+  {run:true, c:'calor', t:'Tu cuerpo se puede adaptar al calor',
    ref:'Périard, Racinais y Sawka (2015). Scandinavian Journal of Medicine & Science in Sports 25(S1):20–38.',
    url:'https://pubmed.ncbi.nlm.nih.gov/25943654/',
    dice:'Entrenar de forma repetida con calor mejora la regulación de la temperatura y el rendimiento aeróbico en calor. Aclimatarse en exterior da adaptaciones más parecidas a las de la carrera.',
    app:'Si tu carrera va a ser bastante más calurosa que donde entrenas, te avisamos para que prepares tu cuerpo las semanas antes.'},
-  {c:'nutricion', t:'Hidratación a tu medida, no "bebe todo lo que puedas"',
+  {run:true, c:'nutricion', t:'Hidratación a tu medida, no "bebe todo lo que puedas"',
    ref:'Sawka y col. · Posición del American College of Sports Medicine (2007). Med Sci Sports Exerc 39(2):377–390.',
    url:'https://pubmed.ncbi.nlm.nih.gov/17277604/',
    dice:'Como cada persona suda una cantidad distinta y con distinta cantidad de sales, recomiendan un plan de hidratación personalizado: empezar bien hidratada y evitar tanto deshidratarse como beber de más.',
    app:'Te damos un rango orientativo y te enseñamos a conocer tu sudoración pesándote antes y después de las tiradas largas.'},
-  {c:'nutricion', t:'Beber de más también es un peligro',
+  {run:true, c:'nutricion', t:'Beber de más también es un peligro',
    ref:'Almond y col. (2005). New England Journal of Medicine 352:1550–1556.',
    url:'https://pubmed.ncbi.nlm.nih.gov/15829535/',
    dice:'El 13 % de quienes acabaron el Maratón de Boston 2002 tenía el sodio en sangre bajo (hiponatremia). Lo que más se asociaba: ganar peso durante la carrera (beber más de lo que se suda), tardar más de 4 horas y un peso corporal extremo.',
    app:'Nuestro consejo es beber según la sed y no ganar peso durante la carrera. En pruebas largas, mejor con sales.'},
-  {c:'nutricion', t:'Cuántos hidratos tomar mientras corres',
+  {run:true, c:'nutricion', t:'Cuántos hidratos tomar mientras corres',
    ref:'Thomas, Erdman y Burke (2016). Posición conjunta Academy of Nutrition and Dietetics, Dietitians of Canada y ACSM.',
    url:'https://scholars.uky.edu/en/publications/position-of-the-academy-of-nutrition-and-dietetics-dietitians-of-/',
    dice:'En esfuerzos largos, recomiendan tomar alrededor de 30–60 g de hidratos de carbono por hora para mantener la energía.',
    app:'El planificador te calcula cuántos geles (o equivalentes) llevar según lo que vas a tardar.'},
-  {c:'nutricion', t:'Más tiempo corriendo, más combustible',
+  {run:true, c:'nutricion', t:'Más tiempo corriendo, más combustible',
    ref:'Jeukendrup (2014). Sports Medicine 44(S1):S25–S33.',
    url:'https://pubmed.ncbi.nlm.nih.gov/24791914/',
    dice:'Propone pautas según la duración: en esfuerzos de ~1 h basta con poco (incluso enjuagarse la boca con bebida azucarada); en 2–3 h, hasta ~60 g/h; en pruebas muy largas, ~90 g/h usando mezclas de glucosa y fructosa. La recomendación no depende del peso corporal.',
@@ -1610,7 +1613,7 @@ const STUDIES = [
    url:'https://pubmed.ncbi.nlm.nih.gov/32661839/',
    dice:'Revisaron 78 estudios: el rendimiento puede bajar muy poco en los primeros días del ciclo, pero el efecto es trivial y la evidencia es de baja calidad. Concluyen que no hay base para reglas generales y recomiendan un enfoque personal.',
    app:'Por eso GirlGym registra tu ciclo y tu energía y te propone el modo suave cuando lo necesitas, sin imponer nada por fase.'},
-  {c:'running', t:'Sube el volumen poco a poco',
+  {run:true, c:'running', t:'Sube el volumen poco a poco',
    ref:'Nielsen y col. (2014). Journal of Orthopaedic & Sports Physical Therapy 44(10):739–747.',
    url:'https://vbn.aau.dk/da/publications/excessive-progression-in-weekly-running-distance-and-risk-of-runn',
    dice:'En 874 personas que empezaban a correr, quienes subían más de un 30 % su distancia semanal en dos semanas tenían más lesiones relacionadas con la distancia que quienes subían menos de un 10 %. Es un estudio observacional y otras revisiones dicen que la famosa "regla del 10 %" no está demostrada, pero progresar con calma es prudente.',
@@ -1768,7 +1771,7 @@ function raceModal(){
 }
 
 /* ---------- Vista Running (dentro de Plan) ---------- */
-function planSeg(){ return `<div class="seg" style="margin-bottom:14px"><button class="${ui.planMode!=='run'?'on':''}" data-a="planMode" data-v="gym">Gimnasio</button><button class="${ui.planMode==='run'?'on':''}" data-a="planMode" data-v="run">Running</button></div>`; }
+function planSeg(){ if(!FEATURES.running) return ''; return `<div class="seg" style="margin-bottom:14px"><button class="${ui.planMode!=='run'?'on':''}" data-a="planMode" data-v="gym">Gimnasio</button><button class="${ui.planMode==='run'?'on':''}" data-a="planMode" data-v="run">Running</button></div>`; }
 function viewRunning(){
   const p=rp(), H=header('Running','RunGirl · a tu ritmo, con ciencia')+planSeg();
   const raceCard = `<button class="card row" style="width:100%;text-align:left;gap:12px" data-a="raceOpen"><div class="emo" style="color:var(--accent)">${ic('sparkle')}</div><div class="grow"><div class="name">Prepara tu carrera</div><div class="tiny">Calor, humedad, agua, geles y comida antes de la carrera</div></div>${ic('down','transform:rotate(-90deg);color:var(--ink-3)')}</button>`;
@@ -1885,6 +1888,7 @@ function saveRun(form){
 
 /* ---------- Tarjetas en Hoy ---------- */
 function runTodayCard(){
+  if(!FEATURES.running) return '';
   const p=rp(); if(!p || !p.days.includes(new Date().getDay())) return '';
   const nx=runNext(); if(!nx) return '';
   if(runsToday().length) return `<div class="card"><div class="row"><div class="emo" style="color:var(--accent)">${ic('check')}</div><div class="grow"><div class="name">Running hecho hoy</div><div class="tiny">¡Una sesión más hacia tu meta!</div></div></div></div>`;
@@ -1892,6 +1896,7 @@ function runTodayCard(){
     <button class="btn mt" data-a="runStart">${ic('play')} Empezar a correr</button></div>`;
 }
 function raceCountdown(){
+  if(!FEATURES.running) return '';
   const r=S.race; if(!r||!r.date) return ''; const d=Math.ceil((parseDay(r.date)-startDay(Date.now()))/864e5); if(d<0) return '';
   return `<button class="card row" style="width:100%;text-align:left;gap:14px" data-a="raceOpen"><div style="text-align:center;min-width:54px"><div class="f" style="font-size:30px;line-height:1;color:var(--accent)">${d}</div><div class="tiny">${d===1?'DÍA':'DÍAS'}</div></div>
     <div class="grow"><div class="name">${esc(r.name||'Tu carrera')} · ${String(r.km).replace('.',',')} km</div><div class="tiny">${d===0?'¡Es hoy! Disfrútala':'Toca para ver tu plan de calor, agua y geles'}</div></div></button>`;
@@ -1899,9 +1904,9 @@ function raceCountdown(){
 
 /* ---------- Ciencia (Yo → Ciencia) ---------- */
 function viewCiencia(){
-  const f=ui.sciCat||'all', list=STUDIES.filter(s=>f==='all'||s.c===f);
+  const f=ui.sciCat||'all', STD=STUDIES.filter(s=>FEATURES.running||!s.run), cats=Object.entries(STUDY_CATS).filter(([k])=>STD.some(s=>s.c===k)), list=STD.filter(s=>f==='all'||s.c===f);
   return `<div class="wrap">${header('Ciencia','Lo que dicen los estudios, en fácil')}
-    <div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:14px">${[['all','Todo'],...Object.entries(STUDY_CATS)].map(([k,l])=>`<button class="pill ${f===k?'pk':''}" style="padding:7px 12px;font-size:13px${f===k?';outline:1.5px solid var(--accent)':''}" data-a="sciCat" data-v="${k}">${l}</button>`).join('')}</div>
+    <div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:14px">${[['all','Todo'],...cats].map(([k,l])=>`<button class="pill ${f===k?'pk':''}" style="padding:7px 12px;font-size:13px${f===k?';outline:1.5px solid var(--accent)':''}" data-a="sciCat" data-v="${k}">${l}</button>`).join('')}</div>
     ${list.map(s=>`<div class="card"><div class="tiny">${STUDY_CATS[s.c].toUpperCase()}</div><h2 style="font-size:19px;margin-top:6px">${s.t}</h2>
       <p class="muted mt" style="margin-top:8px">${s.dice}</p>
       <div class="hint up" style="margin-top:12px"><b>En GirlGym:</b> ${s.app}</div>

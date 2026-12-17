@@ -13,71 +13,60 @@ Marcamos `[x]` cuando algo esté hecho. Lo vamos actualizando juntas.
 - [x] Rediseño: estilo editorial, iconos propios, menos emojis, botones y tarjetas más limpios
 - [x] Guía de bienvenida para nuevas socias (6 pantallas, se puede volver a ver)
 - [x] La fundadora es amiga de todas las socias automáticamente (etiqueta "Fundadora")
+- [x] Sección Ciencia con estudios y enlaces a la fuente
+- [x] Running (RunGirl) construido y **guardado** para una futura app GirlRun (oculto con `FEATURES.running`)
 
 ---
 
-## 🔧 Fase 1 · Base sólida (1–2 semanas)
-
-**Coach y planes**
-- [ ] Ejecutar `supabase/founder.sql` (cambiando `tu_usuario` por tu @usuario)
-- [ ] Ejecutar `supabase/ai-limits.sql` en Supabase (planes + límite de uso)
-- [ ] Crear clave en console.anthropic.com y guardarla en Supabase → Edge Functions → Secrets como `ANTHROPIC_API_KEY`
-- [ ] Desplegar la función `coach` (Edge Functions → Via Editor → pegar `supabase/functions/coach/index.ts`)
-- [ ] Decidir modelo del coach (secreto `COACH_MODEL`): calidad máxima vs. coste (ver "Números" abajo)
-- [ ] Ponerte tú en plan `premium` sin fecha de fin (Table Editor → `user_plans`)
-
-**Entornos**
-- [ ] Pasar la app a la rama `main`
-- [ ] Crear un segundo proyecto de Supabase: **girlgym-pruebas**
-- [ ] Hosting con enlace de pruebas automático (Cloudflare Pages / Netlify / Vercel) + dominio propio
-- [ ] La app elige sola la base de datos según la web (pruebas o real)
-- [ ] Cambios de base de datos en archivos de "migraciones" (adiós a pegar SQL a mano)
-
-**Idiomas**
-- [ ] Español, inglés y noruego (bokmål), con selector en Ajustes
+## 🎯 Objetivo: lanzamiento en enero
+**Plan realista:** en enero se lanza como **app web instalable con suscripción (Stripe)**: funciona en cualquier móvil,
+se prueba con un enlace y se puede cobrar ya. App Store y Google Play llegan justo después (la revisión de Apple,
+las compras integradas y Apple Salud llevan más tiempo).
 
 ---
 
-## 🎯 Fase 2 · Retos con ciencia (2–3 semanas)
-- [ ] Sistema de retos común (niveles, pasos, progreso visible, XP)
-- [ ] 👑 Dominada (adaptar el actual)
+## 1 · Idiomas (ahora)
+- [ ] Español, inglés y noruego (bokmål), con selector en Ajustes y detección automática
+- [ ] Revisión del noruego por una persona nativa
+
+## 2 · Objetivos (retos) con ciencia
+- [ ] Sistema de objetivos común: niveles, pasos que se desbloquean, progreso visible, XP
+- [ ] 👑 Pull-up (adaptar el camino actual)
+- [ ] 🤸‍♀️ Handstand (pino)
+- [ ] 🧘‍♀️ Apertura de piernas (splits)
 - [ ] 🍑 Super Booty
-- [x] 🏃‍♀️ Running (RunGirl) 3 niveles: empezar a correr, 10 km y media maratón, con temporizador por voz
-- [x] Planificador de carrera: calor + humedad, aclimatación, agua, sales, geles y carga de hidratos
 - [ ] 💪 GymGirl: empezar en el gym sin vergüenza
-- [x] 📚 Sección **Ciencia** (Yo → Ciencia): 15 estudios con enlace a la fuente
+- [ ] Estudios de cada objetivo en la sección Ciencia
 
----
+## 3 · Legal y privacidad (en paralelo, con el agente legal → `docs/agente-legal.md`)
+- [ ] Política de privacidad, consentimientos de salud, términos, exención médica, aviso de IA, normas de la comunidad
+- [ ] Revisión por una abogada + valorar seguro de responsabilidad civil
+- [ ] Pantallas de consentimiento en el registro + borrar mi cuenta y descargar mis datos
+- [ ] Botón "denunciar" + moderación
 
-## 🛡️ Fase 3 · Beta y comunidad segura (1–2 semanas + pruebas)
-- [ ] Acceso por invitación (código de una miembra)
-- [ ] Botón "denunciar" + panel de moderación para ti
-- [ ] Política de privacidad y términos (datos de la regla = datos de salud, RGPD)
-- [ ] Borrar mi cuenta y descargar mis datos
-- [ ] Dominio + correo de contacto (`hola@…`)
-- [ ] Beta con 20–50 chicas y recoger opiniones
+## 4 · Base técnica para vender
+- [ ] Supabase: `founder.sql`, `ai-limits.sql`, coach activado (ver README)
+- [ ] Dos entornos (pruebas y real) + app en la rama `main`
+- [ ] Dominio propio + correo de contacto (`hola@…`)
+- [ ] Emails: bienvenida, fin de la prueba, novedades (con permiso)
+- [ ] Notificaciones push (app instalada): recordatorio de entreno, ánimo de una amiga
+- [ ] Suscripción web con Stripe: 30 días gratis → Premium mensual + códigos de descuento
 
----
+## 5 · Lanzamiento (enero)
+- [ ] Beta privada con 20–50 chicas (enlace + código de invitación)
+- [ ] Redes sociales de la marca + tu perfil como fundadora
+- [ ] Lanzamiento público
 
-## 💳 Fase 4 · Tiendas y suscripción
-- [ ] Registrar la empresa (España o Noruega)
-- [ ] Cuenta de desarrolladora de Apple (mejor como empresa) y de Google Play
+## 6 · Tiendas (febrero–marzo)
+- [ ] Cuenta de desarrolladora de Apple (como autónoma = cuenta individual) y Google Play
 - [ ] App nativa (Capacitor) → TestFlight → App Store y Google Play
-- [ ] Apple Salud (HealthKit): guardar carreras y entrenos, leer distancia y pulsaciones; GPS con pantalla bloqueada
-- [ ] Suscripción: 30 días gratis → Premium mensual
-  - Web: **Stripe** (incluye códigos de descuento)
-  - iPhone/Android: compras dentro de la app (obligatorio en iOS), gestionadas con **RevenueCat**
-  - RevenueCat/Stripe avisan a Supabase y se actualiza `user_plans` automáticamente
-- [ ] Códigos promocionales propios (ej. `AMIGA30` = +30 días de prueba) para la beta e influencers
+- [ ] Compras dentro de la app (RevenueCat) conectadas con la suscripción web
+- [ ] Apple Salud (HealthKit)
 
----
-
-## 📣 Fase 5 · Crecer
-- [ ] **Notificaciones push**: recordatorio de entreno, ánimo de una amiga, nueva publicación
-- [ ] **Emails**: bienvenida, fin de la prueba, novedades (Brevo o Loops), solo con permiso
-- [ ] **Panel de administración**: miembras, planes, códigos, enviar mensajes
-- [ ] CRM externo solo si hace falta (por ejemplo HubSpot gratuito conectado a Supabase)
-- [ ] Coach por voz (IA conversacional)
+## 7 · Crecer
+- [ ] Panel de administración: socias, planes, códigos, mensajes
+- [ ] CRM externo solo si hace falta
+- [ ] Coach por voz
 
 ---
 
